@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ambient-dash",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Only /api/* runs the Worker first. Static files get their headers from public/_headers.
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "none"
+  },
+  "kv_namespaces": [
+    // No id on purpose: the first deploy creates the store, later deploys keep using it.
+    { "binding": "DASH" }
+  ],
+  // One SQLite-backed Durable Object (single instance, named "main"). It owns all calendar fetching, parsing and storage.
+  "durable_objects": {
+    "bindings": [{ "name": "CAL", "class_name": "CalendarStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CalendarStore"] }]
+}

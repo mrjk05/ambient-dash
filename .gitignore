@@ -1,0 +1,13 @@
+node_modules
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+*.log
+.DS_Store
+
+# Mockups hold real calendar events: keep them on this Mac only
+designs/
+
+# Local settings with private values
+*.local.*
