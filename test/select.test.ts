@@ -151,6 +151,7 @@ describe('calendar names and unavailable note', () => {
     expect(kindNames([{ kind: 'kad', name: 'Studio' }, { kind: 'per', name: '' }]).kad).toBe('Studio');
     expect(kindNames([{ kind: 'kad', name: 'Studio' }, { kind: 'per', name: '' }]).per).toBe('Personal');
     expect(KIND_NAMES.kad).toBe('Work');
+    expect(kindNames([{ kind: 'kad', name: 'Work A' }, { kind: 'kad', name: 'Work B' }, { kind: 'fam', name: 'Home' }])).toEqual({ kad: 'Work', fam: 'Home', per: 'Personal' });
   });
   it('counts calendars that could not load', () => {
     const mk = (...st: string[]) => ({ calendars: st.map((status) => ({ status })) });

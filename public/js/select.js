@@ -149,13 +149,13 @@ export const KIND_NAMES = { kad: 'Work', fam: 'Family', per: 'Personal' };
  */
 export function kindNames(calendars) {
   const out = { ...KIND_NAMES };
-  const seen = new Set();
+  const seen = {};
   for (const c of calendars || []) {
-    if (c && typeof c.name === 'string' && c.name.trim() && !seen.has(c.kind)) {
-      out[c.kind] = c.name.trim();
-      seen.add(c.kind);
-    }
+    const name = c && typeof c.name === 'string' ? c.name.trim() : '';
+    if (name) (seen[c.kind] ||= new Set()).add(name);
   }
+  // Two calendars of one kind (his work, her work) share the plain word. One name would mislabel the other.
+  for (const k in seen) if (seen[k].size === 1) out[k] = [...seen[k]][0];
   return out;
 }
 
