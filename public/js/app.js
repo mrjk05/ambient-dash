@@ -62,7 +62,8 @@ function fitFrame() {
   const next = w >= h ? 'land' : 'port';
   const changed = next !== orient;
   orient = next;
-  frame.className = orient;
+  frame.classList.remove('land', 'port');
+  frame.classList.add(orient);
   const [fw, fh] = SIZE[orient];
   frame.style.transform = 'scale(' + Math.min(w / fw, h / fh) + ')';
   return changed;
@@ -76,12 +77,23 @@ function rememberedSun() {
   } catch (e) { /* ignore */ }
   return null;
 }
-function applyTheme(name) {
-  if (name === theme && root.getAttribute('data-theme') === name) return;
-  theme = name;
-  root.setAttribute('data-theme', name);
+const SWAP_MS = 400; // same as the #frame opacity fade in app.css
+let swapTimer = 0;
+function paintTheme() {
+  root.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', THEME_COLORS[name]);
+  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+  frame.classList.remove('swap');
+}
+function applyTheme(name) {
+  if (name === theme) return;
+  theme = name;
+  clearTimeout(swapTimer);
+  if (root.classList.contains('notrans')) paintTheme(); // first paint: no fade
+  else {
+    frame.classList.add('swap');
+    swapTimer = setTimeout(paintTheme, SWAP_MS);
+  }
   if (!override) {
     try { localStorage.setItem('dash.theme', name); } catch (e) { /* ignore */ }
   }

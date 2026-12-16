@@ -5,12 +5,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
   font-family:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-/* The theme change fades over about 2 seconds (not on first paint). */
-html:not(.notrans),html:not(.notrans) body,html:not(.notrans) #frame .design,html:not(.notrans) #frame .design *{
-  transition:background-color 2s ease,color 2s ease,border-color 2s ease,fill 2s ease,stroke 2s ease,box-shadow 2s ease}
-html:not(.notrans) #frame .design{transition:opacity .9s ease,background-color 2s ease,color 2s ease}
+/* Theme change: the whole frame fades out, the colours swap, it fades back (app.js applyTheme).
+   Never put a colour transition on nested elements: Safari runs them one level at a time, so deep text lags ~10 seconds. */
 #stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
-#frame{position:absolute;left:50%;top:50%;overflow:hidden;transform-origin:center center}
+#frame{position:absolute;left:50%;top:50%;overflow:hidden;transform-origin:center center;transition:opacity .4s ease}
+#frame.swap{opacity:0}
 #frame.land{width:1024px;height:768px;margin:-384px 0 0 -512px}
 #frame.port{width:768px;height:1024px;margin:-512px 0 0 -384px}
 #frame .design{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .9s ease}
