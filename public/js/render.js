@@ -316,6 +316,8 @@ export function renderWeather(root, S, now, o) {
   const feelEl = q(root, '.feel');
   feelEl.textContent = feel || '';
   feelEl.hidden = !feel;
+  // As big as fits on one line: "Feels nice" is huge, "Feels oppressive and sticky" a bit smaller.
+  if (feel) fitWidth(feelEl, 76, 40);
   const today = todayEntry(d, now);
   q(root, '.hi').textContent = today ? Math.round(today.max) + '°' : '--';
   q(root, '.lo').textContent = today ? Math.round(today.min) + '°' : '--';

@@ -159,9 +159,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 /* ---------- Weather ---------- */
 .w1 .wrap{position:absolute;inset:0;padding:var(--pad)}
 .w1 .big{font-size:250px;white-space:nowrap}
-.w1 .feel{margin-top:4px;white-space:nowrap}
+#frame .w1 .feel{margin-top:12px;white-space:nowrap;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 #frame .w1 .sub{font-size:32px;color:var(--ink-2)}
-.w1 .sub{display:flex;align-items:center;gap:12px;margin-top:16px;white-space:nowrap;font-size:32px;color:var(--ink-2)}
+.w1 .sub{display:flex;align-items:center;gap:12px;margin-top:8px;white-space:nowrap;font-size:32px;color:var(--ink-2)}
 .w1 .sub svg{width:44px;height:44px;flex:none}
 /* Two shared columns, so H sits over L and the numbers sit over each other. */
 .w1 .hl{position:absolute;display:grid;grid-template-columns:auto auto;column-gap:16px;align-items:baseline;font-variant-numeric:tabular-nums}
@@ -182,21 +182,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .w1 .xl{font-size:24px;fill:var(--block-ink-2);font-weight:600}
 .w1 .nodata{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);margin-top:24px}
 .land .w1 .big{margin-left:-4px;font-size:220px}
-.land .w1 .hl{right:var(--pad);top:48px}
-.land .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:340px;padding:22px 36px 30px;gap:24px}
+.land .w1 .hl{right:var(--pad);top:36px}
+.land .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:322px;padding:18px 36px 22px;gap:24px}
 .land .w1 .rd{flex:1;min-width:0;display:flex;flex-direction:column}
-.land .w1 .num{margin-top:8px;font-size:150px}
+.land .w1 .num{margin-top:4px;font-size:140px}
+.land .w1 .feel{max-width:700px}
 .land .w1 .fwd{margin-top:auto;font-size:23px}
 .land .w1 .bars{width:520px;height:auto;flex:none}
-.land .w1 .band{margin-bottom:10px}
+.land .w1 .band{margin-top:2px;margin-bottom:6px}
 .port .w1 .big{font-size:240px;margin-left:-4px}
-.port .w1 .hl{right:var(--pad);top:60px}
-#frame.port .w1 .feel{font-size:32px}
-.port .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:590px;padding:30px 36px 30px;flex-direction:column}
+.port .w1 .hl{right:var(--pad);top:36px}
+.port .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:556px;padding:26px 36px 26px;flex-direction:column}
 .port .w1 .rd{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:24px}
 .port .w1 .rd .ds-label{flex:0 0 100%;margin-bottom:6px}
-.port .w1 .num{font-size:150px}
-.port .w1 .fwd{flex:0 0 100%;margin-top:18px;margin-bottom:14px;font-size:26px}
+.port .w1 .num{font-size:136px}
+.port .w1 .fwd{flex:0 0 100%;margin-top:8px;margin-bottom:12px;font-size:26px}
 .port .w1 .bars{margin-top:auto;width:100%;height:auto}
 
 /* ---------- Shopping ---------- */
