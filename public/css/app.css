@@ -151,7 +151,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .port .bills{font-size:23px;gap:18px}
 .port .bl-row{gap:20px}
 #frame .c1.has-bills .wrap{bottom:84px}
-#frame.port .c1.has-bills .grid{grid-template-rows:212px 1fr}
+#frame.port .c1.has-bills .grid{grid-template-rows:232px 1fr}
+.port .c1.has-bills .hero{padding:18px 36px 16px}
+.port .c1.has-bills .hero .hint{margin-top:2px}
 .port .c1.has-bills .t{padding:10px 32px 14px}
 
 /* ---------- Weather ---------- */

@@ -24,10 +24,10 @@ html[data-theme="eink"]{
 html[data-theme="slate"]{
   --bg:#1d2023;
   --ink:#a9aeb4;
-  --ink-2:#7f858c;
+  --ink-2:#8d9399;
   --head:#a9aeb4;
-  --hero:#464c53; --hero-ink:#c3c7cc; --hero-ink-2:#a9aeb4;
-  --block:#2a2e32; --block-ink:#a9aeb4; --block-ink-2:#878d94; --block-accent:#a9aeb4;
+  --hero:#464c53; --hero-ink:#c3c7cc; --hero-ink-2:#bbbfc5;
+  --block:#2a2e32; --block-ink:#a9aeb4; --block-ink-2:#949aa1; --block-accent:#a9aeb4;
   --rule:#3a3f45;
   --block-rule:#3d4248;
   --track:rgba(255,255,255,.05);

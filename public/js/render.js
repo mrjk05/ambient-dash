@@ -226,7 +226,15 @@ function drawBills(root, bills) {
   const fits = () => row.scrollWidth <= row.clientWidth + 1;
   let n = bills.length;
   build(n);
-  while (n > 1 && !fits()) build(--n);
+  // Slightly smaller letters first, then fewer bills.
+  const small = () => {
+    for (const s of ['', '23px', '21px', '20px']) {
+      row.style.fontSize = s;
+      if (fits()) return true;
+    }
+    return false;
+  };
+  while (!small() && n > 1) build(--n);
 }
 
 /* ---------------- Weather ---------------- */
