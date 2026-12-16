@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanTitle, isBirthday, isRealLocation } from '../src/calendar/clean.js';
+import { cleanTitle, detectBill, hasMarker, isBirthday, isRealLocation } from '../src/calendar/clean.js';
 
 describe('cleanTitle', () => {
   it('strips repeated prefixes', () => {
@@ -41,5 +41,40 @@ describe('places and birthdays', () => {
     expect(isBirthday("Sam's Birthday")).toBe(true);
     expect(isBirthday('Birthdays')).toBe(false);
     expect(isBirthday('Budget')).toBe(false);
+  });
+});
+
+describe('hourglass marker', () => {
+  it('is taken out of every shown title, with or without the emoji selector', () => {
+    expect(cleanTitle('\u23F3 Beach holiday').title).toBe('Beach holiday');
+    expect(cleanTitle('Beach holiday \u231B').title).toBe('Beach holiday');
+    expect(cleanTitle('Beach \u23F3\uFE0F holiday').title).toBe('Beach holiday');
+    expect(cleanTitle('\u23F3').title).toBe('Busy');
+    expect(hasMarker('x \u231B\uFE0F')).toBe(true);
+    expect(hasMarker('plain')).toBe(false);
+  });
+});
+
+describe('detectBill', () => {
+  it.each(['School fete - bring $2 coins', 'Bake sale $5 each, bring a plate', "Kids' $10 dress-up day", 'No money here'])('not a bill: %s', (t) => {
+    expect(detectBill(t)).toBeNull();
+  });
+  it.each([
+    ['Gym - $43', 'Gym', '$43'],
+    ['Rent $1,800.50', 'Rent', '$1,800.50'],
+    ['Water bill ($120)', 'Water bill', '$120'],
+    ['Phone [ $ 65 ] | monthly', 'Phone', '$65'],
+    ['$1800 - Rent', 'Rent', '$1,800'],
+    ['Rates $1 800', 'Rates', '$1,800'],
+    ['Voucher A$50', 'Voucher', '$50'],
+    ['Gym $43/month', 'Gym', '$43'],
+    ['Insurance: $86', 'Insurance', '$86'],
+    ['$5', 'Bill', '$5'],
+  ])('%s', (title, name, amount) => {
+    expect(detectBill(title)).toEqual({ name, amount });
+  });
+  it('is null without an amount', () => {
+    expect(detectBill('Lunch with Ana')).toBeNull();
+    expect(detectBill('Costs $ only')).toBeNull();
   });
 });

@@ -81,6 +81,25 @@ If a secret is missing or too short, the server says it is not set up. It never 
 Minimum lengths: `DASH_KEY` and `SESSION_SECRET` 32 characters, `SHOPPING_TOKEN` 24.
 If `CALENDARS` is not set, Today and Week say "Calendars not connected yet".
 
+### Short titles (optional)
+
+Titles over 4 words are shortened with Cloudflare Workers AI. `wrangler.jsonc` already has the binding:
+
+```jsonc
+"ai": { "binding": "AI" }
+```
+
+Nothing else to do. It uses the free tier, and each title is asked once. Only the title text is sent.
+
+- Turn it off: `npx wrangler secret put SHORT_TITLES` and type `off`. Titles then stay as they are.
+- Do not want Workers AI at all: delete the `"ai"` line. A plain rule shortens titles instead.
+- `npm run dev` with the binding calls the **real** AI, from your computer. It can use your free allowance.
+
+### Countdown and bills
+
+- Countdown: put ⏳ or ⌛ in an event title. It is looked up to a year ahead.
+- Bills: an all-day event with `$` and a number in the title, like `Gym - $43`.
+
 ## 5. Unlock the iPad
 
 **Best way:** open `https://<your address>/` in Safari on the iPad. The unlock box appears. Paste the `DASH_KEY` and press **Unlock**.

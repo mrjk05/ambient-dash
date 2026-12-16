@@ -45,7 +45,17 @@ export function demoData(now, timeZone) {
         ev('per', 'Dentist', at(2, 8, 30), at(2, 9), { location: 'Main Street', big: true }),
         ev('fam', "Grandma's birthday dinner", at(3, 17), at(3, 20), { location: "Grandma's house", big: true }),
         allDay('fam', 'Beach day', 4, 1, { location: 'North beach', big: true }),
+        // Bills: all-day events with an amount. They show as one quiet line on the Week page.
+        allDay('per', 'Insurance - $86', 2, 1, { bill: { name: 'Insurance', amount: '$86' } }),
+        allDay('per', 'Music lessons $43', 3, 1, { bill: { name: 'Music lessons', amount: '$43' } }),
+        allDay('fam', 'Rent $1,800', 5, 1, { bill: { name: 'Rent', amount: '$1,800' } }),
       ].sort((a, b) => a.start - b.start),
+      // Events with an hourglass in the title (the hourglass is already taken off here).
+      countdown: [
+        allDay('fam', "Mia's birthday party", 10),
+        allDay('fam', 'Beach holiday', 30),
+        allDay('kad', 'School play', 43, 1),
+      ].map(({ title, start, end, allDay: a, kind }) => ({ title, start, end, allDay: a, kind })),
     },
     shopping: {
       status: 'ok',

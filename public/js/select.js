@@ -1,7 +1,7 @@
 // What to show on Today and Week. Pure functions over normalised events.
 // Event: { title, detail?, location?, start:ms, end:ms, allDay:boolean, kind:'kad'|'fam'|'per', big:boolean, birthday?:boolean }
 // All-day events: start = home midnight of the first day, end = home midnight after the last day.
-import { addDays, dateKey, DAY_SHORT, fmt12, fmtHM, keyToMs, MONTH_SHORT, parts, weekdayIndex, weekStartKey } from './tz.js';
+import { addDays, dateKey, DAY_NAMES, DAY_SHORT, fmt12, fmtHM, keyToMs, MONTH_SHORT, parts, weekdayIndex, weekStartKey } from './tz.js';
 
 const KIND_RANK = { fam: 0, per: 1, kad: 2 };
 const FALLBACK_MS = 15 * 60000;
@@ -19,6 +19,9 @@ export function onDay(e, key) {
   return e.start < n && endOf(e) > s;
 }
 
+/** Bills (all-day events with an amount) have their own line. They are not events. */
+const notBills = (events) => events.filter((e) => !e.bill);
+
 function byStart(a, b) {
   return a.start - b.start || KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.title.localeCompare(b.title);
 }
@@ -29,7 +32,8 @@ function byStart(a, b) {
  * rows: up to 2 more. Overlapping-now first, then upcoming timed, then all-day.
  * tomorrow: up to 3 (all-day first, then by time).
  */
-export function todayView(events, nowMs) {
+export function todayView(allEvents, nowMs) {
+  const events = notBills(allEvents);
   const today = dateKey(nowMs);
   const tomorrow = addDays(today, 1);
   const timed = events.filter((e) => !e.allDay && onDay(e, today) && endOf(e) > nowMs).sort(byStart);
@@ -93,7 +97,8 @@ export function rangeLabel(mondayKey) {
  * hero: tomorrow's main big event, else the next big one after that. tiles: next 3 big events, no repeats.
  * Nothing from today is used.
  */
-export function weekView(events, nowMs) {
+export function weekView(allEvents, nowMs) {
+  const events = notBills(allEvents);
   const today = dateKey(nowMs);
   const tomorrow = addDays(today, 1);
   const monday = weekStartKey(today);
@@ -123,6 +128,44 @@ export function weekView(events, nowMs) {
   const hero = tom[0] || upcoming[0] || null;
   const tiles = upcoming.filter((e) => e !== hero).slice(0, 3);
   return { range: rangeLabel(monday), days, hero, tiles };
+}
+
+/**
+ * The Bills line on the Week page: bills from today to 7 days ahead (inclusive), soonest first.
+ * Each: { key, day:'Fri'|'Today', name, amount }. A bill that started earlier but is still on counts as today.
+ */
+export function billsView(events, nowMs) {
+  const today = dateKey(nowMs);
+  const last = addDays(today, 7);
+  const out = [];
+  for (const e of events || []) {
+    if (!e.allDay || !e.bill || e.end <= keyToMs(today)) continue;
+    const key = dateKey(e.start) < today ? today : dateKey(e.start);
+    if (key > last) continue;
+    out.push({ key, day: key === today ? 'Today' : DAY_SHORT[weekdayIndex(key)], name: String(e.bill.name || 'Bill'), amount: String(e.bill.amount || '') });
+  }
+  return out.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.name.localeCompare(b.name)));
+}
+
+/**
+ * The Countdown page: events with an hourglass, soonest first, up to 366 days ahead.
+ * Each: { title, kind, days, long:'Saturday 22 May', short:'Sat 22 May' }.
+ * days = home calendar days from today to the start day. An event that is on now counts as today (0).
+ */
+export function countdownView(events, nowMs) {
+  const today = dateKey(nowMs);
+  const out = [];
+  for (const e of events || []) {
+    if (endOf(e) <= nowMs) continue;
+    const key = dateKey(e.start) < today ? today : dateKey(e.start);
+    const days = Math.round((keyToMs(key) - keyToMs(today)) / 86400000);
+    if (days > 366) continue;
+    const p = parts(keyToMs(key) + 3600000);
+    const wd = weekdayIndex(key);
+    const tail = p.d + ' ' + MONTH_SHORT[p.m - 1];
+    out.push({ title: e.title, kind: e.kind, days, start: e.start, long: DAY_NAMES[wd] + ' ' + tail, short: DAY_SHORT[wd] + ' ' + tail });
+  }
+  return out.sort((a, b) => a.days - b.days || a.start - b.start || a.title.localeCompare(b.title));
 }
 
 /** "2 PM" / "All day" for week cards. */

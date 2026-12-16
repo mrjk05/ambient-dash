@@ -4,7 +4,7 @@ A page is one object in one file. Work with `npm run demo` running: it uses made
 
 ## Four steps
 
-1. Copy `public/js/pages/countdown.js` to a new file in the same folder, like `dinner.js`.
+1. Copy `public/js/pages/sleeps.js` (a small example page) to a new file in the same folder, like `dinner.js`.
 2. Change the exported name and its `id`.
 3. Add it to `public/js/pages.js`:
 
@@ -28,6 +28,23 @@ A page is one object in one file. Work with `npm run demo` running: it uses made
 | `draw(root, S, now, orient)` | Yes | Fills in the page. Runs every minute, when data arrives, and when the screen turns |
 | `mount(root)` | No | Builds the empty boxes. Runs once |
 | `seconds` | No | How long the page stays up. Normally 20 |
+| `show(S, now)` | No | Return `false` to skip the page for now. See below |
+
+### Skipping a page: `show`
+
+`show(S, now)` runs before the slideshow (and a tap) moves to the page. Return `true` to show it, `false` to skip it.
+The built-in Countdown page uses it: with no hourglass events there is nothing to count, so it is skipped.
+
+```js
+show(S, now) {
+  return !!(S.data && S.data.calendar && S.data.calendar.events && S.data.calendar.events.length);
+}
+```
+
+- Works going forward and back.
+- If the page on screen becomes hidden, the slideshow moves on at the next turn.
+- If every page says `false`, the first page is shown.
+- If `show` throws, the page counts as shown.
 
 `draw` gets:
 
@@ -41,7 +58,8 @@ A page is one object in one file. Work with `npm run demo` running: it uses made
 | Field | What is in it |
 | --- | --- |
 | `weather.data` | `temp`, `code`, `daily[]` (`date`, `max`, `min`, `sunrise`, `sunset`), `hourly[]` (`t`, `uv`) |
-| `calendar.events[]` | `title`, `location`, `start`, `end`, `allDay`, `kind` (`kad` work, `fam` family, `per` personal), `big`, `birthday` |
+| `calendar.events[]` | `title`, `location`, `start`, `end`, `allDay`, `kind` (`kad` work, `fam` family, `per` personal), `big`, `birthday`, `bill` (`{ name, amount }`, only on bills) |
+| `calendar.countdown[]` | `title`, `start`, `end`, `allDay`, `kind`. Events with an hourglass in the title, up to a year ahead |
 | `shopping.items[]` | Plain text items |
 
 Each of the three also has a `status`. Show a friendly message when it is not `ok` or `stale`. `scripts/demo-data.mjs` shows a full example.
@@ -53,6 +71,8 @@ From `../page-kit.js`:
 - `el(tag, class, text)` makes an element.
 - `q(root, selector)` finds one.
 - `fit(element, maxHeight, biggest, smallest)` shrinks text until it fits.
+- `fitLines(element, lines, biggest, smallest)` shrinks text until it fits in that many lines.
+- `kindIcon(kind, name)` makes the calendar icon (solid disc = work, ring with a dot = family, striped disc = personal). It takes the colour of the text around it. Size it with CSS (`width` and `height`).
 
 From `../tz.js`: `parts`, `dateKey`, `addDays`, `fmt12` and `fmtHM`. Use these for dates and times. They follow your home time zone, even when the tablet is set to another one.
 

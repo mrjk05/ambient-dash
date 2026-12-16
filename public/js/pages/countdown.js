@@ -1,57 +1,84 @@
-// Example page: how many sleeps until something good. Copy this file to make your own.
-// Turn it on in public/js/pages.js.
-import { el, fit, q } from '../page-kit.js';
-import { dateKey } from '../tz.js';
+// The Countdown page: days until the events in your calendar that have an hourglass (⏳ or ⌛) in the title.
+// The server sends them in S.data.calendar.countdown. The page is skipped when there are none.
+import { el, fitLines, kindIcon, q } from '../page-kit.js';
+import { countdownView, kindNames } from '../select.js';
 
-// Change these. This file is public, so keep private dates out of it.
-const EVENTS = [
-  { name: 'Christmas', month: 12, day: 25 },
-  { name: 'New Year', month: 1, day: 1 },
-  { name: 'Halloween', month: 10, day: 31 },
-];
+const list = (S, now) => countdownView(S && S.data && S.data.calendar && S.data.calendar.countdown, now);
 
-const pad = (n) => String(n).padStart(2, '0');
+/** "Today" for 0, else the number. */
+const numText = (v) => (v.days === 0 ? 'Today' : String(v.days));
 
-/** Days from one 'YYYY-MM-DD' to another. */
-const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
-
-/** The next few events, soonest first. */
-export function upcoming(events, now) {
-  const today = dateKey(now);
-  const year = Number(today.slice(0, 4));
-  return events
-    .map((e) => {
-      const thisYear = `${year}-${pad(e.month)}-${pad(e.day)}`;
-      const date = thisYear >= today ? thisYear : `${year + 1}-${pad(e.month)}-${pad(e.day)}`;
-      return { name: e.name, days: daysBetween(today, date) };
-    })
-    .sort((a, b) => a.days - b.days);
+function when(v, names, long) {
+  const d = el('div', 'cd-when');
+  const ico = el('span', 'ico');
+  ico.append(kindIcon(v.kind, names[v.kind]));
+  d.append(ico, el('span', 'cd-date', long ? v.long : v.short));
+  return d;
 }
-
-const sleeps = (n) => (n === 0 ? 'Today!' : n === 1 ? '1 sleep' : n + ' sleeps');
 
 export const countdown = {
   id: 'countdown',
 
-  // Runs once. Build the empty boxes.
-  mount(root) {
-    const hero = el('div', 'ds-hero page-hero');
-    hero.append(el('div', 'ds-title name'), el('div', 'ds-head days'));
-    root.append(hero, el('div', 'page-list'));
+  show(S, now) {
+    return list(S, now).length > 0;
   },
 
-  // Runs every minute and when new data arrives. Fill the boxes in.
+  mount(root) {
+    root.classList.add('cd');
+    const one = el('div', 'cd-one ds-hero');
+    const top = el('div', 'cd-top');
+    const title = el('div', 'cd-title ds-title');
+    title.append(el('span', 'fit'));
+    top.append(title, el('div', 'cd-when'));
+    const nn = el('div', 'cd-nn');
+    nn.append(el('span', 'ds-head cd-num'), el('span', 'cd-u'));
+    const n = el('div', 'cd-n');
+    n.append(nn);
+    one.append(top, n);
+    root.append(one, el('div', 'cd-row'));
+  },
+
   draw(root, S, now, orient) {
-    const [next, ...rest] = upcoming(EVENTS, now);
-    q(root, '.name').textContent = next.name;
-    q(root, '.days').textContent = sleeps(next.days);
-    fit(q(root, '.days'), 260, orient === 'land' ? 190 : 150, 60);
-    q(root, '.page-list').replaceChildren(
-      ...rest.slice(0, 2).map((e) => {
-        const row = el('div', 'ds-block page-row');
-        row.append(el('b', 'ds-title', e.name), el('span', 'ds-quiet', sleeps(e.days)));
-        return row;
-      }),
-    );
+    const v = list(S, now);
+    const [h, ...rest] = v;
+    const one = q(root, '.cd-one');
+    one.hidden = !h;
+    one.classList.toggle('today', !!h && h.days === 0);
+    if (!h) {
+      q(root, '.cd-row').replaceChildren();
+      return;
+    }
+    const names = kindNames(S.data.calendar.calendars);
+    const land = orient === 'land';
+    const fit = q(root, '.cd-title .fit');
+    fit.textContent = h.title;
+    q(root, '.cd-top .cd-when').replaceWith(when(h, names, true));
+    // Small blocks first: the big number takes what is left.
+    const row = q(root, '.cd-row');
+    row.replaceChildren();
+    for (const e of rest.slice(0, 2)) {
+      const b = el('div', 'cd-sm ds-block');
+      const t = el('div', 'cd-t');
+      const ti = el('div', 'cd-title ds-title');
+      ti.append(el('span', 'fit', e.title));
+      t.append(ti, when(e, names, false));
+      b.append(t, el('div', 'ds-head cd-num' + (e.days === 0 ? ' word' : e.days > 99 ? ' tri' : ''), numText(e)));
+      row.append(b);
+    }
+    row.hidden = rest.length === 0;
+    for (const f of row.querySelectorAll('.cd-title .fit')) fitLines(f, 2, 38, 22);
+    fitLines(fit, 2, land ? 76 : 72, 34);
+    const num = q(root, '.cd-num');
+    const unit = q(root, '.cd-u');
+    num.textContent = numText(h);
+    unit.textContent = h.days === 0 ? '' : h.days === 1 ? 'day' : 'days';
+    const box = q(root, '.cd-n');
+    const nn = q(root, '.cd-nn');
+    let s = land ? 360 : 400;
+    num.style.fontSize = s + 'px';
+    while ((nn.scrollWidth > box.clientWidth - 12 || nn.offsetHeight > box.clientHeight) && s > 70) {
+      s -= 6;
+      num.style.fontSize = s + 'px';
+    }
   },
 };

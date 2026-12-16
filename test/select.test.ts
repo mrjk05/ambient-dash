@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepCalendar, calendarsDown, downNote, KIND_NAMES, kindNames, endOf, rangeLabel, todayView, untilLabel, weekView } from '../public/js/select.js';
+import { billsView, countdownView, keepCalendar, calendarsDown, downNote, KIND_NAMES, kindNames, endOf, rangeLabel, todayView, untilLabel, weekView } from '../public/js/select.js';
 import { ageText, shoppingFit, splitQty } from '../public/js/fmt.js';
 import { localToMs } from '../public/js/tz.js';
 
@@ -173,5 +173,51 @@ describe('keepCalendar', () => {
     for (const next of [{ status: 'ok', events: [] }, { status: 'not_connected' }, { status: 'loading' }]) expect(keepCalendar(old, next)).toBe(next);
     const err = { status: 'error', updatedAt: null };
     expect(keepCalendar(null, err)).toBe(err);
+  });
+});
+
+describe('Bills', () => {
+  const bill = (d: number, name: string, amount: string, over = {}) => day(d, name + ' ' + amount, { bill: { name, amount }, ...over });
+  it('hides bills from Today and Week', () => {
+    const events = [bill(16, 'Insurance', '$86', { big: true, kind: 'fam' }), bill(15, 'Gym', '$43'), ev('Sprint', T(16, 9), T(16, 10), { big: true })];
+    const t = todayView(events, NOW);
+    expect(t.rows).toEqual([]);
+    expect(t.tomorrow.map((e: any) => e.title)).toEqual(['Sprint']);
+    expect(t.hero.mode).toBe('none');
+    const w = weekView(events, NOW);
+    expect(w.hero.title).toBe('Sprint');
+    expect(w.tiles).toEqual([]);
+    expect(w.days.every((d: any) => !d.kinds.includes('fam'))).toBe(true);
+  });
+  it('lists bills from today to 7 days ahead, soonest first', () => {
+    const events = [bill(22, 'Rent', '$1,800'), bill(23, 'Late', '$5'), bill(16, 'Insurance', '$86'), bill(15, 'Gym', '$43'), ev('Timed', T(16, 9), T(16, 10))];
+    expect(billsView(events, NOW).map((b) => [b.day, b.name, b.amount])).toEqual([
+      ['Today', 'Gym', '$43'],
+      ['Wed', 'Insurance', '$86'],
+      ['Tue', 'Rent', '$1,800'],
+    ]);
+  });
+  it('a past bill is gone, a bill that is still on counts as today, and no bills gives an empty list', () => {
+    expect(billsView([bill(14, 'Old', '$1')], NOW)).toEqual([]);
+    expect(billsView([day(14, 'Long', { bill: { name: 'Long', amount: '$9' }, end: T(17, 0) })], NOW)[0]).toMatchObject({ day: 'Today' });
+    expect(billsView([], NOW)).toEqual([]);
+  });
+});
+
+describe('Countdown view', () => {
+  const c = (title: string, startDay: number, over: Partial<{ end: number; allDay: boolean }> = {}) => ({ title, kind: 'fam' as Kind, start: T(startDay, 0), end: T(startDay + 1, 0), allDay: true, ...over });
+  it('counts home calendar days, soonest first, 0 for today', () => {
+    const v = countdownView([c('Later', 25), c('Today thing', 15), c('Tomorrow', 16)], NOW);
+    expect(v.map((x) => [x.title, x.days])).toEqual([['Today thing', 0], ['Tomorrow', 1], ['Later', 10]]);
+    expect(v[2]).toMatchObject({ long: 'Friday 25 Dec', short: 'Fri 25 Dec' });
+  });
+  it('a multi-day event that is on now counts as today; 366 days is the limit', () => {
+    expect(countdownView([c('Trip', 13, { end: T(18, 0) })], NOW)[0]).toMatchObject({ days: 0, long: 'Tuesday 15 Dec' });
+    expect(countdownView([c('Far', 15 + 366)], NOW)[0].days).toBe(366);
+    expect(countdownView([c('Too far', 15 + 367)], NOW)).toEqual([]);
+  });
+  it('drops events that are over and copes with nothing', () => {
+    expect(countdownView([c('Over', 14)], NOW)).toEqual([]);
+    expect(countdownView(undefined, NOW)).toEqual([]);
   });
 });

@@ -12,6 +12,8 @@ export interface NormEvent {
   kind: Kind;
   big: boolean;
   birthday: boolean;
+  /** An all-day event whose title has a money amount, like "Gym - $43". Not shown as an event. */
+  bill?: { name: string; amount: string };
 }
 
 export interface CalendarConfig {

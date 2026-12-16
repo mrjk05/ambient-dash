@@ -11,6 +11,9 @@ Today, this week, the weather and the shopping list, in type big enough to read 
 - 🔄 **Any way up.** Landscape and portrait both work.
 - 🛒 **Shopping list from iPhone Reminders.** "Hey Siri, add milk" ends up on the wall.
 - ☀️ **Weather in plain words.** "Feels nice." Plus when you need sunscreen.
+- ⏳ **Countdown page.** Put an hourglass in an event title and it counts down the days.
+- 💸 **Bills line.** All-day events like "Rent $1,800" become one quiet line on the Week page.
+- ✂️ **Short titles.** Long invite titles are cut to 4 words or fewer.
 - 🔒 **Private.** It runs in your own Cloudflare account, behind your own key. No ads, no tracking.
 - 🧩 **Easy to change.** Plain HTML, CSS and JavaScript. A new page is one small file.
 
@@ -19,6 +22,8 @@ Today, this week, the weather and the shopping list, in type big enough to read 
 | ![Today](docs/images/today.png) | ![This week](docs/images/week.png) |
 | **Weather** | **Shopping** |
 | ![Weather](docs/images/weather.png) | ![Shopping](docs/images/shopping.png) |
+| **Countdown** | **Countdown, dark** |
+| ![Countdown](docs/images/countdown.png) | ![Countdown, dark](docs/images/countdown-dark.png) |
 
 <details>
 <summary><b>See the dark look</b></summary>
@@ -80,6 +85,20 @@ Open your address in Safari, add it to the Home Screen, open it from there, and 
 
 The [full setup guide](docs/SETUP.md) has where to find your calendar links and how to build the iPhone Shortcut for the shopping list.
 
+## Countdown, bills and short titles
+
+**Countdown.** Put ⏳ (or ⌛) anywhere in an event title, like `⏳ Beach holiday`. The Countdown page shows the days left, up to a year ahead. The hourglass is hidden on screen. With no hourglass events, the page is skipped.
+
+**Bills.** Make an **all-day** event with a dollar amount at the end of the title: `Gym - $43` or `Rent $1,800`. It does not show as an event. The Week page gets one small line, like `Bills  Fri Insurance $86  Mon Rent $1,800`, for the next 7 days. A timed event with a `$` is not a bill.
+
+**Short titles.** Titles over 4 words are cut down, so they fit big on the wall: "Remember we should not water the new lawn" becomes "Don't water lawn".
+
+- It uses Cloudflare Workers AI. The free tier is plenty. Each new title is asked once, then remembered.
+- **Only the title is sent.** No time, place, people or notes.
+- Every word the AI gives back is checked against the title. If it does not pass, a plain rule shortens the title instead.
+- Off switch: set `SHORT_TITLES` to `off` (see [SETUP](docs/SETUP.md)) and titles stay as they are.
+- `npm run dev` with the AI binding calls the real AI, even on your computer.
+
 ## Settings
 
 Everything personal lives in your Cloudflare account, never in the code.
@@ -91,6 +110,7 @@ Everything personal lives in your Cloudflare account, never in the code.
 | `SHOPPING_TOKEN` | For shopping | Lets your phone send the list. It cannot read anything | 48 random characters |
 | `CALENDARS` | For events | Your calendar links, as one line of JSON | See below |
 | `TIMEZONE` | Yes, unless you live in Sydney | Your time zone, [by its full name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) | `Europe/London` |
+| `SHORT_TITLES` | No | `off` turns short titles off | `off` |
 | `LATITUDE`, `LONGITUDE` | Yes, unless you live in Sydney | Where the weather is for. Two decimals is plenty | `51.51` and `-0.13` |
 
 `CALENDARS` looks like this:
@@ -141,9 +161,7 @@ import { dinner } from './pages/dinner.js';   // at the top
   dinner,                                     // in the PAGES list
 ```
 
-It joins the slideshow, in both looks and both directions. There is a [finished countdown page](public/js/pages/countdown.js) to copy:
-
-<img src="docs/images/countdown.png" width="480" alt="A countdown page: 172 sleeps until Halloween">
+It joins the slideshow, in both looks and both directions. There is a small [example page](public/js/pages/sleeps.js) to copy (how many sleeps until a fixed date). It is off by default. The Countdown page that reads your calendar is [`public/js/pages/countdown.js`](public/js/pages/countdown.js).
 
 ## How it works
 

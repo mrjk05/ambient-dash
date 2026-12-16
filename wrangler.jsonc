@@ -20,5 +20,7 @@
   "durable_objects": {
     "bindings": [{ "name": "CAL", "class_name": "CalendarStore" }]
   },
+  // Workers AI writes the short titles (free tier). Only the title text is sent. Remove this line to use the plain rule only.
+  "ai": { "binding": "AI" },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CalendarStore"] }]
 }

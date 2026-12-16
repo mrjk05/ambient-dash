@@ -15,6 +15,10 @@ export interface Env {
   /** Home position for the weather, in decimal degrees. */
   LATITUDE?: string;
   LONGITUDE?: string;
+  /** Workers AI binding. Writes short titles. Optional: without it a simple rule shortens titles. */
+  AI?: Ai;
+  /** "off" turns title shortening off completely. */
+  SHORT_TITLES?: string;
   /** Local dev only (.dev.vars). All DEV_* settings are ignored unless the request host is localhost or 127.0.0.1.
    *  Plain-http cookie named "dash". Never set in production. */
   DEV_INSECURE_COOKIE?: string;

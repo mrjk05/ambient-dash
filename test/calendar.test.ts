@@ -586,3 +586,120 @@ describe('second review fixes', () => {
     expect(days).toHaveLength(5);
   });
 });
+
+describe('bills in the parser', () => {
+  it('an all-day event with an amount is a bill; a timed one is not', () => {
+    const evs = run(
+      feed([
+        vevent({ summary: 'Gym - $43', start: ';VALUE=DATE:20261217', end: ';VALUE=DATE:20261218' }),
+        vevent({ summary: 'Dinner $60 each', start: SYD + '20261217T180000', end: SYD + '20261217T200000' }),
+        vevent({ summary: 'Plain day', start: ';VALUE=DATE:20261217', end: ';VALUE=DATE:20261218' }),
+      ]),
+    );
+    expect(evs.find((e) => e.title === 'Gym - $43')!.bill).toEqual({ name: 'Gym', amount: '$43' });
+    expect(evs.find((e) => e.title.startsWith('Dinner'))!.bill).toBeUndefined();
+    expect(evs.find((e) => e.title === 'Plain day')!.bill).toBeUndefined();
+  });
+});
+
+describe('countdown pass', () => {
+  const cfg = JSON.stringify({ me: ['me@example.com'], calendars: [{ name: 'Home', kind: 'family', url: 'https://a.test/a.ics' }] });
+  const day = (n: number): string => {
+    const d = new Date(Date.UTC(2026, 11, 15 + n));
+    return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+  };
+  const allDay = (uid: string, summary: string, n: number, extra: string[] = []) => vevent({ uid, summary, start: ';VALUE=DATE:' + day(n), end: ';VALUE=DATE:' + day(n + 1), extra });
+  const go = async (body: string) => {
+    const st = new FakeStorage();
+    const core = new CalendarCore(st, cfg, (async () => new Response(body)) as unknown as typeof fetch);
+    await core.read(NOW, false);
+    await st.fireAlarm(core, NOW);
+    return { st, s: await core.read(NOW, false) };
+  };
+
+  it('finds marked events far ahead, strips the marker, and sends only the needed fields', async () => {
+    const { s } = await go(feed([allDay('a', '⏳ Beach holiday', 100), allDay('b', 'Beach trip planning ⌛️', 30), allDay('c', 'Unmarked far thing', 50), allDay('d', 'Near ⏳ thing', 2)]));
+    expect(s.countdown!.map((c) => c.title)).toEqual(['Near thing', 'Beach trip planning', 'Beach holiday']);
+    expect(Object.keys(s.countdown![0]!).sort()).toEqual(['allDay', 'end', 'kind', 'start', 'title']);
+    // a marked event in range still shows normally, without the marker
+    expect(s.events!.map((e) => e.title)).toEqual(['Near thing']);
+  });
+  it('looks 366 days ahead and no further', async () => {
+    const { s } = await go(feed([allDay('a', '⏳ In range', 366), allDay('b', '⏳ Too far', 367)]));
+    expect(s.countdown!.map((c) => c.title)).toEqual(['In range']);
+  });
+  it('keeps only the first coming day of a repeating event, and follows a moved one', async () => {
+    const rep = vevent({ uid: 'r', summary: '⏳ Weekly thing', start: ';VALUE=DATE:' + day(20), end: ';VALUE=DATE:' + day(21), extra: ['RRULE:FREQ=WEEKLY;COUNT=20'] });
+    const a = await go(feed([rep]));
+    expect(a.s.countdown).toHaveLength(1);
+    expect(a.s.countdown![0]!.start).toBe(localToMs(2027, 1, 4));
+    const moved = vevent({ uid: 'r', summary: '⏳ Weekly thing', start: ';VALUE=DATE:' + day(22), end: ';VALUE=DATE:' + day(23), extra: ['RECURRENCE-ID;VALUE=DATE:' + day(20)] });
+    const b = await go(feed([rep, moved]));
+    expect(b.s.countdown).toHaveLength(1);
+    expect(b.s.countdown![0]!.start).toBe(localToMs(2027, 1, 6));
+  });
+  it('one marked day of an unmarked repeating event counts down to that day', async () => {
+    const rep = vevent({ uid: 'w', summary: 'Swim', start: ';VALUE=DATE:' + day(3), end: ';VALUE=DATE:' + day(4), extra: ['RRULE:FREQ=WEEKLY;COUNT=20'] });
+    const gala = vevent({ uid: 'w', summary: '⏳ Swim gala', start: ';VALUE=DATE:' + day(32), end: ';VALUE=DATE:' + day(33), extra: ['RECURRENCE-ID;VALUE=DATE:' + day(31)] });
+    const { s } = await go(feed([rep, gala]));
+    expect(s.countdown!.map((c) => c.title)).toEqual(['Swim gala']);
+  });
+  it('keeps what comes after the events (time zones) and ignores an alarm summary', async () => {
+    const { markedFeed } = await import('../src/calendar/countdown.js');
+    const alarm = '\r\nBEGIN:VEVENT\r\nUID:z\r\nBEGIN:VALARM\r\nSUMMARY:⏳ Alarm\r\nEND:VALARM\r\nSUMMARY:Plain\r\nEND:VEVENT';
+    const tz = '\r\nBEGIN:VTIMEZONE\r\nTZID:Late\r\nEND:VTIMEZONE\r\nEND:VCALENDAR\r\n';
+    const good = '\r\nBEGIN:VEVENT\r\nUID:y\r\nSUMMARY:⏳ Good\r\nEND:VEVENT';
+    expect(markedFeed('BEGIN:VCALENDAR' + alarm + tz)).toBeNull();
+    const out = markedFeed('BEGIN:VCALENDAR' + alarm + good + tz)!;
+    expect(out).toContain('TZID:Late');
+    expect(out).not.toContain('Plain');
+    expect(out.match(/END:VCALENDAR/g)).toHaveLength(1);
+  });
+  it('skips cancelled and declined events, and keeps at most 20', async () => {
+    const declined = allDay('x', '⏳ Declined one', 40, ['ATTENDEE;PARTSTAT=DECLINED:mailto:me@example.com', 'ATTENDEE:mailto:other@example.com']);
+    const cancelled = allDay('y', '⏳ Cancelled one', 41, ['STATUS:CANCELLED']);
+    const many = Array.from({ length: 25 }, (_, i) => allDay('m' + i, '⏳ Event ' + i, 50 + i));
+    const { s } = await go(feed([declined, cancelled, ...many]));
+    expect(s.countdown).toHaveLength(20);
+    expect(s.countdown!.map((c) => c.title)).not.toContain('Declined one');
+    expect(s.countdown![0]!.title).toBe('Event 0');
+  });
+  it('a multi-day event that is on now is in the list and starts before today', async () => {
+    const { s } = await go(feed([vevent({ uid: 't', summary: '⏳ Trip', start: ';VALUE=DATE:' + day(-2), end: ';VALUE=DATE:' + day(3) })]));
+    expect(s.countdown).toHaveLength(1);
+    expect(s.countdown![0]!.start).toBeLessThan(NOW);
+  });
+  it('does not even start the second pass when the feed has no marker', async () => {
+    const { markedFeed } = await import('../src/calendar/countdown.js');
+    expect(markedFeed(feed([allDay('a', 'Plain', 5)]))).toBeNull();
+    expect(markedFeed(feed([allDay('a', '⏳ Marked', 5), allDay('b', 'Plain', 6)]))).toContain('Marked');
+    expect(markedFeed(feed([allDay('a', '⏳ Marked', 5), allDay('b', 'Plain', 6)]))).not.toContain('Plain');
+    const { s } = await go(feed([allDay('a', 'Plain', 5)]));
+    expect(s.countdown).toEqual([]);
+  });
+  it('merges the same event from two calendars', async () => {
+    const two = JSON.stringify({ me: [], calendars: [{ name: 'A', kind: 'work', url: 'https://a.test/a.ics' }, { name: 'B', kind: 'family', url: 'https://b.test/b.ics' }] });
+    const st = new FakeStorage();
+    const body = feed([allDay('s', '⏳ Shared holiday', 60)]);
+    const core = new CalendarCore(st, two, (async () => new Response(body)) as unknown as typeof fetch);
+    await core.read(NOW, false);
+    await st.fireAlarm(core, NOW);
+    const s = await core.read(NOW, false);
+    expect(s.countdown).toHaveLength(1);
+    expect(s.countdown![0]!.kind).toBe('fam');
+  });
+  it('a feed with an unreadable marked event still saves the calendar', async () => {
+    const bad = 'BEGIN:VEVENT\r\nUID:z\r\nSUMMARY:⏳ Broken\r\nDTSTART:not-a-date\r\nEND:VEVENT';
+    const { s } = await go(feed([allDay('a', 'Fine', 2), bad]));
+    expect(s.status).toBe('ok');
+    expect(s.events!.map((e) => e.title)).toContain('Fine');
+  });
+  it('old records without countdown still read', async () => {
+    const st = new FakeStorage();
+    const core = new CalendarCore(st, cfg, (async () => new Response(feed([allDay('a', 'Plain', 2)]))) as unknown as typeof fetch);
+    await core.read(NOW, false);
+    await st.fireAlarm(core, NOW);
+    for (const [k, v] of st.data) if (k.startsWith('cal:')) delete (v as { countdown?: unknown }).countdown;
+    expect((await core.read(NOW, false)).countdown).toEqual([]);
+  });
+});

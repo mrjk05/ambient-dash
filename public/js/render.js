@@ -1,8 +1,8 @@
 // Draws the four built-in pages. Everything from events, items and weather goes in with textContent only.
 import { ageText, shoppingFit, splitQty } from './fmt.js';
-import { dayLabel, downNote, kindNames, timeLabel, todayView, untilLabel, weekView } from './select.js';
+import { billsView, dayLabel, downNote, kindNames, timeLabel, todayView, untilLabel, weekView } from './select.js';
 import { DAY_NAMES, fmtHM, parts } from './tz.js';
-import { el, fit, fitWidth, q, svg } from './page-kit.js';
+import { el, fit, fitWidth, kindIcon, q, svg } from './page-kit.js';
 import { feelPhrase } from './feel.js';
 import { describe, isDayAt, todayEntry, uvView, weatherUsable, BAR_COUNT } from './weather-calc.js';
 
@@ -26,8 +26,10 @@ function setStale(root, updatedAt, now) {
   else n.textContent = '';
 }
 
-function dot(kind) {
-  return el('i', 'ds-dot ' + kind);
+/** Swap the icon inside a slot (a span in index.html) for the kind's icon. */
+function putIcon(slot, kind, names) {
+  slot.hidden = !kind;
+  slot.replaceChildren(...(kind ? [kindIcon(kind, names && names[kind])] : []));
 }
 
 /* ---------------- Today ---------------- */
@@ -64,7 +66,14 @@ export function renderToday(root, S, now, o) {
   }
   quiet.style.visibility = '';
   const v = todayView(S.data.calendar.events, now);
+  const names = kindNames(S.data.calendar.calendars);
   const rows = [];
+  const titled = (b, e) => {
+    const f = el('span', 'fit', e.title);
+    f.prepend(kindIcon(e.kind, names[e.kind]));
+    b.append(f);
+    return f;
+  };
 
   if (v.hero.mode === 'none') {
     // If a calendar is missing, we cannot say the day is empty.
@@ -74,8 +83,7 @@ export function renderToday(root, S, now, o) {
     const r = el('div', 'r ds-hero');
     r.append(el('em', '', v.hero.mode === 'now' ? 'NOW' : 'NEXT'));
     const b = el('b', 'ds-title');
-    const f = el('span', 'fit', e.title);
-    b.append(f);
+    const f = titled(b, e);
     const sub = v.hero.mode === 'now' ? [untilLabel(e, now), e.detail] : ['at ' + fmtHM(e.start), e.detail];
     const text = sub.filter(Boolean).join(' · ');
     if (text) b.append(el('small', '', text));
@@ -89,8 +97,7 @@ export function renderToday(root, S, now, o) {
     const em = el('em', e.allDay ? 'ad' : '', e.allDay ? 'ALL DAY' : live ? 'NOW' : fmtHM(e.start));
     r.append(em);
     const b = el('b', 'ds-title');
-    const f = el('span', 'fit', e.title);
-    b.append(f);
+    const f = titled(b, e);
     r.append(b);
     list.append(r);
     rows.push({ r, f, small: false });
@@ -99,7 +106,7 @@ export function renderToday(root, S, now, o) {
     const smallH = x.small ? x.r.querySelector('small').offsetHeight + 6 : 0;
     const isHero = x.r.classList.contains('ds-hero');
     const size = o === 'port' ? 38 : 50;
-    fit(x.f, x.r.clientHeight - 10 - smallH, isHero && x.r.classList.contains('solo') ? size + 6 : size, 26);
+    fit(x.f, x.r.clientHeight - (isHero ? 28 : 10) - smallH, isHero && x.r.classList.contains('solo') ? size + 6 : size, 26);
   }
 
   const qq = q(root, '.q');
@@ -107,7 +114,7 @@ export function renderToday(root, S, now, o) {
   if (v.tomorrow.length === 0) qq.append(el('span', '', 'Nothing on'));
   for (const e of v.tomorrow) {
     const s = el('span');
-    s.append(dot(e.kind));
+    s.append(kindIcon(e.kind, names[e.kind]));
     s.append(document.createTextNode(e.title + (e.allDay ? '' : ' ' + fmtHM(e.start))));
     qq.append(s);
   }
@@ -121,8 +128,12 @@ export function renderWeek(root, S, now, o) {
   const events = msg ? [] : S.data.calendar.events;
   const v = weekView(events, now);
   const names = kindNames(S.data && S.data.calendar && S.data.calendar.calendars);
-  const legend = [...root.querySelectorAll('.lg .nm')];
-  ['kad', 'fam', 'per'].forEach((k, i) => { if (legend[i]) legend[i].textContent = names[k]; });
+  const legend = [...root.querySelectorAll('.lg em')];
+  ['kad', 'fam', 'per'].forEach((k, i) => {
+    if (!legend[i]) return;
+    putIcon(q(legend[i], '.ico'), k, names);
+    q(legend[i], '.nm').textContent = names[k];
+  });
   q(root, '.range').textContent = v.range;
   const wk = q(root, '.wk');
   wk.replaceChildren();
@@ -131,7 +142,7 @@ export function renderWeek(root, S, now, o) {
     c.append(el('i', '', d.letter), el('b', '', String(d.num)));
     if (d.kinds.length) {
       const mk = el('span', 'mk');
-      for (const k of d.kinds) mk.append(el('u', k));
+      for (const k of d.kinds) mk.append(kindIcon(k, names[k]));
       c.append(mk);
     }
     wk.append(c);
@@ -139,16 +150,16 @@ export function renderWeek(root, S, now, o) {
   const grid = q(root, '.grid');
   const hero = q(root, '.hero');
   const tiles = [...root.querySelectorAll('.t')];
-  const dotEl = q(hero, '.ds-dot');
+  const heroIco = q(hero, '.ico');
   let title;
   if (msg) {
-    dotEl.style.display = 'none';
+    putIcon(heroIco, null);
     q(hero, '.day-l .ds-label').textContent = '';
     q(hero, '.allday').textContent = '';
     q(hero, '.hint').textContent = '';
     title = msg;
   } else if (!v.hero) {
-    dotEl.style.display = 'none';
+    putIcon(heroIco, null);
     q(hero, '.day-l .ds-label').textContent = 'Coming up';
     q(hero, '.allday').textContent = '';
     q(hero, '.hint').textContent = downNote(S.data.calendar) ? 'Some events may be missing' : 'Nothing big in the next few days';
@@ -156,11 +167,10 @@ export function renderWeek(root, S, now, o) {
   } else {
     const e = v.hero;
     const dl = dayLabel(e, now);
-    dotEl.style.display = '';
-    dotEl.className = 'ds-dot ' + e.kind;
+    putIcon(heroIco, e.kind, names);
     q(hero, '.day-l .ds-label').textContent = dl.word === 'Today' || dl.word === 'Tomorrow' ? dl.word + ' · ' + dl.short : dl.short;
     q(hero, '.allday').textContent = timeLabel(e);
-    q(hero, '.hint').textContent = [names[e.kind], e.detail || e.location].filter(Boolean).join(' · ');
+    q(hero, '.hint').textContent = [e.detail || e.location].filter(Boolean).join(' · ');
     title = e.title;
   }
   const solo = !msg && v.tiles.length === 0 || !!msg;
@@ -173,12 +183,14 @@ export function renderWeek(root, S, now, o) {
     t.classList.toggle('empty', !e);
     if (!e) return;
     const dl = dayLabel(e, now);
-    q(t, '.ds-dot').className = 'ds-dot ' + e.kind;
+    putIcon(q(t, '.ico'), e.kind, names);
     q(t, '.dl .ds-label').textContent = dl.short;
     q(t, '.tm').textContent = timeLabel(e);
     q(t, '.fit').textContent = e.title;
     q(t, '.sb').textContent = [e.detail, e.location].filter(Boolean).join(' · ');
   });
+  // The bills line takes space from the blocks, so it goes in before anything is measured.
+  drawBills(root, msg ? [] : billsView(events, now));
   // Sizes need the final layout.
   const tt = q(hero, '.tt');
   const heroMax = o === 'port' ? 90 : 92;
@@ -190,6 +202,31 @@ export function renderWeek(root, S, now, o) {
   });
   setStale(root, S.data && S.data.calendar && S.data.calendar.updatedAt, now);
   setNote(root, S);
+}
+
+/** The quiet Bills line. As many as fit, then "+2 more". A long name is cut, its amount stays. */
+function drawBills(root, bills) {
+  const box = q(root, '.bills');
+  const has = bills.length > 0;
+  root.classList.toggle('has-bills', has);
+  box.hidden = !has;
+  box.replaceChildren();
+  if (!has) return;
+  const row = el('div', 'bl-row');
+  box.append(el('span', 'ds-label', 'Bills'), row);
+  const build = (n) => {
+    row.replaceChildren();
+    bills.slice(0, n).forEach((b) => {
+      const it = el('span', 'bl-it');
+      it.append(el('span', 'bl-d', b.day), el('span', 'bl-n', b.name), el('b', 'bl-a', b.amount));
+      row.append(it);
+    });
+    if (n < bills.length) row.append(el('span', 'bl-more', '+' + (bills.length - n) + ' more'));
+  };
+  const fits = () => row.scrollWidth <= row.clientWidth + 1;
+  let n = bills.length;
+  build(n);
+  while (n > 1 && !fits()) build(--n);
 }
 
 /* ---------------- Weather ---------------- */

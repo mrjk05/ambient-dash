@@ -18,6 +18,7 @@
 - Logs hold fixed words only (like `timeout` or `http`). They never hold error messages from fetch or the calendar parser, because those can hold a link or event text.
 - Calendar fetches follow redirects by hand: at most 3, `https` only.
 - Each section of `/api/data` has its own short time limit.
+- Short titles: only the title text of a long event goes to Workers AI, in your own Cloudflare account (no time, place, people or notes). Titles come from invites sent by strangers, so they are treated as data, never as orders. The AI answer is only used if every word is a title word, another form of one, two neighbours joined ("pick ups" to "pickups"), their initials ("AGM"), or from a short fixed list. "Not" words, "cancelled", "cancel" and "postponed" must match the title, and signs or emoji the AI adds are removed. This stops invented names and numbers and known "not" words. It cannot prove that every rewording is perfect. At most 20 new titles a refresh and 200 a day are sent. Anything else is dropped and a plain rule shortens the title. Titles and answers are never logged. `SHORT_TITLES=off` turns this off.
 
 ## Crypto, and where it is used
 
@@ -26,6 +27,7 @@
 | Compare keys and tokens | SHA-256 of both sides, then constant-time compare (`crypto.subtle.timingSafeEqual` in Workers) | `src/auth.ts` |
 | Login cookie signature | HMAC-SHA-256 with `SESSION_SECRET`, checked with `crypto.subtle.verify` | `src/auth.ts` |
 | Cookie format | `v1.<expiry>.<signature>`. The `v1` lets us change the method later without breaking things | `src/auth.ts` |
+| Short title cache key | SHA-256 of version + model + title (hex), so the title is not in the key | `src/calendar/titles.ts` |
 | Calendar store key | SHA-256 of kind + link (hex), so the link is not stored | `src/calendar/index.ts` |
 | Transport | `https` only (Cloudflare). HSTS is on | Cloudflare, `_headers` |
 

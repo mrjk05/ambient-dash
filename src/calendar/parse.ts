@@ -3,7 +3,7 @@
 // names). A feed's own VTIMEZONE is used only for zone names we do not know.
 import ICAL from 'ical.js';
 import { addDays, dateKey, keyParts, keyToMs, localToMs } from '../../public/js/tz.js';
-import { cleanTitle, isBirthday, isRealLocation, shortLocation } from './clean.js';
+import { cleanTitle, hasMarker, detectBill, isBirthday, isRealLocation, shortLocation } from './clean.js';
 import { prefilterIcs, type Prefiltered, type PrefilterStats } from './prefilter.js';
 import { FeedError } from './feed.js';
 import type { Tagged } from './merge.js';
@@ -20,6 +20,8 @@ export interface ParseOptions {
   cal: number;
   winStart: number;
   winEnd: number;
+  /** Countdown pass: only events whose own title has an hourglass. */
+  markedOnly?: boolean;
 }
 
 type Spec = { k: 'utc' } | { k: 'iana'; zone: string } | { k: 'vtz'; tz: any };
@@ -63,6 +65,7 @@ function address(v: unknown): string {
 function buildEvent(c: any, startMs: number, endMs: number, allDay: boolean, o: ParseOptions, me: Set<string>): Tagged | null {
   const status = text(c, 'status').toUpperCase();
   if (status === 'CANCELLED') return null;
+  if (o.markedOnly && !hasMarker(text(c, 'summary'))) return null;
   let others = 0;
   for (const a of c.getAllProperties('attendee') as any[]) {
     const addr = address(a.getFirstValue());
@@ -81,6 +84,7 @@ function buildEvent(c: any, startMs: number, endMs: number, allDay: boolean, o: 
   const place = isRealLocation(rawLoc);
   const { title, detail } = cleanTitle(text(c, 'summary'));
   const birthday = isBirthday(title);
+  const bill = allDay ? detectBill(title) : null;
   const big = place || others > 0 || birthday || (allDay && o.kind !== 'kad');
   return {
     title,
@@ -92,6 +96,7 @@ function buildEvent(c: any, startMs: number, endMs: number, allDay: boolean, o: 
     kind: o.kind,
     big,
     birthday,
+    ...(bill ? { bill } : {}),
     uid: text(c, 'uid'),
     cal: o.cal,
   };

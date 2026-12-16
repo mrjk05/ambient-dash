@@ -2,7 +2,7 @@
 import { parseMode, parseOverride, pickTheme, sunClock, THEME_COLORS } from './theme.js';
 import { keepCalendar } from './select.js';
 import { PAGES } from './pages.js';
-import { buildPages } from './page-kit.js';
+import { buildPages, pickShown } from './page-kit.js';
 import { minutesOfDay, setTimeZone } from './tz.js';
 
 const FETCH_MS = 5 * 60000;
@@ -201,7 +201,7 @@ function show(i) {
 function restartTimer() {
   clearTimeout(timer);
   timer = setTimeout(() => {
-    show(current + 1);
+    show(pickShown(pages, current + 1, 1, S, Date.now()));
     restartTimer();
   }, pages[current].seconds * 1000);
 }
@@ -238,6 +238,7 @@ async function start() {
   fitFrame();
   show(0);
   restoreLast();
+  show(pickShown(pages, 0, 1, S, Date.now()));
   const m = /^#k=(.+)$/.exec(location.hash);
   if (m) {
     // Take the key out of the address bar straight away, then use it once.
@@ -336,7 +337,8 @@ stage.addEventListener('click', (ev) => {
   if (swallowClick) { swallowClick = false; return; }
   if (!unlock.hidden) return;
   keepAwake();
-  show(current + (ev.clientX < window.innerWidth / 2 ? -1 : 1));
+  const dir = ev.clientX < window.innerWidth / 2 ? -1 : 1;
+  show(pickShown(pages, current + dir, dir, S, Date.now()));
   restartTimer();
 });
 document.getElementById('unlock-form').addEventListener('submit', async (ev) => {
