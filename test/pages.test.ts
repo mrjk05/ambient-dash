@@ -3,6 +3,7 @@ import { PAGES } from '../public/js/pages.js';
 import { pickShown } from '../public/js/page-kit.js';
 import { sleeps, upcoming } from '../public/js/pages/sleeps.js';
 import { countdown } from '../public/js/pages/countdown.js';
+import { tomorrow } from '../public/js/pages/tomorrow.js';
 import { localToMs } from '../public/js/tz.js';
 
 describe('page list', () => {
@@ -18,6 +19,10 @@ describe('page list', () => {
     const ids = PAGES.map((p) => p.id);
     expect(ids.indexOf('countdown')).toBe(ids.indexOf('week') + 1);
     expect(ids).not.toContain('sleeps');
+  });
+  it('the tomorrow page comes right after Weather', () => {
+    const ids = PAGES.map((p) => p.id);
+    expect(ids.indexOf('tomorrow')).toBe(ids.indexOf('weather') + 1);
   });
 });
 
@@ -56,5 +61,14 @@ describe('skipping pages with show()', () => {
     expect(countdown.show({ data: { calendar: { countdown: [] } }, lastOk: 1 }, NOW)).toBe(false);
     const ev = { title: 'Beach holiday', start: localToMs(2026, 12, 20), end: localToMs(2026, 12, 21), allDay: true, kind: 'fam' };
     expect(countdown.show({ data: { calendar: { countdown: [ev] } }, lastOk: 1 }, NOW)).toBe(true);
+  });
+  it('the tomorrow page is hidden without a fresh forecast for tomorrow', () => {
+    const S = (weather: unknown) => ({ data: { weather }, lastOk: 1 });
+    const sec = (date: string, age = 0) => ({ status: 'ok', updatedAt: NOW - age, data: { daily: [{ date, max: 28 }], hourly: [] } });
+    expect(tomorrow.show({ data: null, lastOk: 0 }, NOW)).toBe(false);
+    expect(tomorrow.show(S({ status: 'error', updatedAt: null }), NOW)).toBe(false);
+    expect(tomorrow.show(S(sec('2026-12-16')), NOW)).toBe(false);
+    expect(tomorrow.show(S(sec('2026-12-17', 4 * 3600000)), NOW)).toBe(false);
+    expect(tomorrow.show(S(sec('2026-12-17')), NOW)).toBe(true);
   });
 });

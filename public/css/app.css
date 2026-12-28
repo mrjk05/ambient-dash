@@ -173,13 +173,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .w1 .band{font-weight:800;letter-spacing:-.03em;font-size:42px;color:var(--block-ink);white-space:nowrap;margin-top:6px}
 .w1 .fwd{font-size:24px;line-height:1.3;color:var(--block-ink-2);font-weight:600}
 .w1 .fwd div{white-space:nowrap}
-.w1 .bars{display:block}
-.w1 .tr{fill:var(--track)}
-.w1 .b.low{fill:var(--uv-low)}.w1 .b.mod{fill:var(--uv-mod)}.w1 .b.high{fill:var(--uv-high)}.w1 .b.vhigh{fill:var(--uv-vhigh)}.w1 .b.ext{fill:var(--uv-ext)}
-.w1 .ring{fill:none;stroke:var(--block-ink);stroke-width:3}
-.w1 .pill,.w1 .pa{fill:var(--block-accent)}
-.w1 .pt{font-size:22px;font-weight:800;fill:var(--block)}
-.w1 .xl{font-size:24px;fill:var(--block-ink-2);font-weight:600}
+/* The UV chart (bars() in render.js), also on the Tomorrow page. */
+.bars{display:block}
+.bars .tr{fill:var(--track)}
+.bars .b.low{fill:var(--uv-low)}.bars .b.mod{fill:var(--uv-mod)}.bars .b.high{fill:var(--uv-high)}.bars .b.vhigh{fill:var(--uv-vhigh)}.bars .b.ext{fill:var(--uv-ext)}
+.bars .ring{fill:none;stroke:var(--block-ink);stroke-width:3}
+.bars .pill,.bars .pa{fill:var(--block-accent)}
+.bars .pt{font-size:22px;font-weight:800;fill:var(--block)}
+.bars .xl{font-size:24px;fill:var(--block-ink-2);font-weight:600}
 .w1 .nodata{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);margin-top:24px}
 .land .w1 .big{margin-left:-4px;font-size:220px}
 .land .w1 .hl{right:var(--pad);top:36px}
@@ -271,6 +272,35 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .cd .cd-sm .cd-num{flex:none;font-size:104px;line-height:.9;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
 .cd .cd-sm .cd-num.tri{font-size:80px}
 .cd .cd-sm .cd-num.word{font-size:52px;letter-spacing:-.03em}
+
+/* ---------- Tomorrow page (public/js/pages/tomorrow.js) ---------- */
+#frame .tw{gap:0}
+#frame .tw .tw-word{flex:none;white-space:nowrap;margin-left:-4px}
+.tw .tw-line{flex:none;display:grid;white-space:nowrap}
+.tw .tw-high{font-weight:800;letter-spacing:-.045em;line-height:.9;margin-left:-4px}
+.tw .tw-line small{font-size:38px;font-weight:700;letter-spacing:-.02em;color:var(--ink-2)}
+.tw .tw-feel{min-width:0;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.tw .tw-uv{margin-top:auto;display:flex}
+.tw .tw-num{font-weight:800;letter-spacing:-.045em;line-height:.9}
+.tw .tw-band{font-weight:800;letter-spacing:-.03em;font-size:42px;white-space:nowrap}
+.tw .bars{height:auto}
+/* Landscape: the high on the left, its label and the feel line stacked beside it. */
+.land .tw .tw-line{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:30px;margin-top:22px}
+.land .tw .tw-high{grid-row:1 / 3;font-size:160px}
+.land .tw .tw-line small{align-self:end;line-height:1.1}
+.land .tw .tw-uv{justify-content:space-between;padding:24px 36px 18px}
+.land .tw .tw-num{font-size:140px;margin-top:14px}
+.land .tw .tw-band{margin-top:8px}
+.land .tw .bars{width:570px}
+/* Portrait: the high with its label beside it, the feel line below. */
+.port .tw .tw-line{grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:24px;row-gap:20px;margin-top:22px}
+.port .tw .tw-high{font-size:220px}
+.port .tw .tw-feel{grid-column:1 / 3}
+.port .tw .tw-uv{flex-direction:column;padding:30px 36px 28px}
+.port .tw .tw-rd{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px}
+.port .tw .tw-rd .ds-label{flex:0 0 100%;margin-bottom:6px}
+.port .tw .tw-num{font-size:136px}
+.port .tw .bars{width:100%;margin-top:24px}
 
 /* Light / dark menu (press and hold) */
 #menu{position:fixed;left:0;top:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);touch-action:manipulation}

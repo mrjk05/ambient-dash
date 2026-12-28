@@ -23,8 +23,11 @@ export function demoData(now, timeZone) {
       updatedAt: now,
       data: {
         temp: 23.6, apparent: 24.1, dew: 11, wind: 12, code: 1, observedAt: now,
-        daily: [0, 1].map((n) => ({ date: addDays(today, n), max: 26 - n, min: 17, uvMax: 8.4, sunrise: at(n, 6), sunset: at(n, 19, 30) })),
-        hourly: [0, 1].flatMap((n) => uv.map((v, h) => ({ t: at(n, h), uv: v }))),
+        daily: [0, 1, 2].map((n) => ({
+          date: addDays(today, n), max: 26 + 2 * n, min: 17, uvMax: 8.4, sunrise: at(n, 6), sunset: at(n, 19, 30),
+          atMax: { temp: 26 + 2 * n, apparent: 27 + 2 * n, dew: n ? 19 : 11, wind: 12 },
+        })),
+        hourly: [0, 1, 2].flatMap((n) => uv.map((v, h) => ({ t: at(n, h), uv: v }))),
       },
     },
     calendar: {

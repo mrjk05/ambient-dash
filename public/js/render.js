@@ -20,7 +20,7 @@ function setNote(root, S) {
   if (n) n.textContent = downNote(S.data && S.data.calendar);
 }
 
-function setStale(root, updatedAt, now) {
+export function setStale(root, updatedAt, now) {
   const n = q(root, '.stale');
   if (updatedAt && now - updatedAt > 30 * 60000) n.textContent = 'Updated ' + ageText(now - updatedAt) + ' ago';
   else n.textContent = '';
@@ -260,9 +260,11 @@ const GEO = {
   port: { vw: 616, vh: 276, x0: 22.9, pitch: 41.7, ty: 46, th: 166, ly: 252 },
 };
 
-function bars(view, o) {
+/** The UV chart. mode 'day' has no pill above the bars, so the empty space there is cut off. */
+export function bars(view, o) {
   const g = GEO[o];
-  const s = svg('svg', { class: 'bars', viewBox: `0 0 ${g.vw} ${g.vh}`, width: g.vw, height: g.vh });
+  const top = view.mode === 'day' ? g.ty : 0;
+  const s = svg('svg', { class: 'bars', viewBox: `0 ${top} ${g.vw} ${g.vh - top}`, width: g.vw, height: g.vh - top });
   const n = view.bars.length;
   for (let i = 0; i < n; i++) s.append(svg('rect', { class: 'tr', x: (g.x0 + i * g.pitch).toFixed(1), y: g.ty, width: 28, height: g.th, rx: 14 }));
   view.bars.forEach((b, i) => {

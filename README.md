@@ -11,6 +11,7 @@ Today, this week, the weather and the shopping list, in type big enough to read 
 - 🔄 **Any way up.** Landscape and portrait both work.
 - 🛒 **Shopping list from iPhone Reminders.** "Hey Siri, add milk" ends up on the wall.
 - ☀️ **Weather in plain words.** "Feels nice." Plus when you need sunscreen.
+- 🌤️ **Tomorrow page.** The expected high, how it will feel, and the UV chart. With no forecast, the page is skipped.
 - ⏳ **Countdown page.** Put an hourglass in an event title and it counts down the days.
 - 💸 **Bills line.** All-day events like "Rent $1,800" become one quiet line on the Week page.
 - ✂️ **Short titles.** Long invite titles are cut to 4 words or fewer.

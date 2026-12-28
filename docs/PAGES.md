@@ -57,7 +57,7 @@ show(S, now) {
 
 | Field | What is in it |
 | --- | --- |
-| `weather.data` | `temp`, `code`, `daily[]` (`date`, `max`, `min`, `sunrise`, `sunset`), `hourly[]` (`t`, `uv`) |
+| `weather.data` | `temp`, `code`, `daily[]` for 3 days (`date`, `max`, `min`, `sunrise`, `sunset`, and `atMax`: `temp`, `apparent`, `dew`, `wind` in the warmest hour, can be missing), `hourly[]` (`t`, `uv`) |
 | `calendar.events[]` | `title`, `location`, `start`, `end`, `allDay`, `kind` (`kad` work, `fam` family, `per` personal), `big`, `birthday`, `bill` (`{ name, amount }`, only on bills) |
 | `calendar.countdown[]` | `title`, `start`, `end`, `allDay`, `kind`. Events with an hourglass in the title, up to a year ahead |
 | `shopping.items[]` | Plain text items |

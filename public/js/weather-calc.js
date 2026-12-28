@@ -1,6 +1,7 @@
 // Weather rules: UV interpolation, bands, bars, forward lines. Pure functions.
 // Input shape (from /api/data weather section):
-//   { temp, code, daily:[{date,max,min,uvMax,sunrise,sunset}], hourly:[{t,uv}] }   (t, sunrise, sunset = ms)
+//   { temp, code, daily:[{date,max,min,uvMax,sunrise,sunset,atMax}], hourly:[{t,uv}] }   (t, sunrise, sunset = ms)
+//   atMax = { temp, apparent, dew, wind } in the day's warmest hour
 import { addDays, dateKey, fmt12, keyToMs } from './tz.js';
 
 export const FIRST_HOUR = 6;
@@ -39,6 +40,21 @@ function pointsForDay(hourly, key) {
   return hourly.filter((p) => p.t >= start && p.t < end);
 }
 
+/** One bar per hour, FIRST_HOUR to LAST_HOUR, for one home date. null when an hour is missing. */
+function barsForDay(hourly, key) {
+  const base = keyToMs(key);
+  const bars = [];
+  for (let h = FIRST_HOUR; h <= LAST_HOUR; h++) {
+    const p = hourly.find((x) => x.t === base + h * HOUR) || hourly.find((x) => Math.abs(x.t - (base + h * HOUR)) < 1800000);
+    if (!p) return null;
+    bars.push({ hour: h, uv: Math.max(0, p.uv), band: bandOf(Math.round(p.uv)).key });
+  }
+  return bars;
+}
+
+/** The point with the highest UV (the first one, when several are equal). */
+const peakOf = (pts) => pts.reduce((a, b) => (b.uv > a.uv ? b : a));
+
 /** Last time UV crosses below 3 (and the first time it goes up to 3), interpolated. */
 export function protection(hourly, key) {
   const pts = pointsForDay(hourly, key);
@@ -75,12 +91,8 @@ export function uvView(weather, nowMs) {
     key = addDays(todayKey, 1);
   }
   const base = keyToMs(key);
-  const bars = [];
-  for (let h = FIRST_HOUR; h <= LAST_HOUR; h++) {
-    const p = weather.hourly.find((x) => x.t === base + h * HOUR) || weather.hourly.find((x) => Math.abs(x.t - (base + h * HOUR)) < 1800000);
-    if (!p) return null;
-    bars.push({ hour: h, uv: Math.max(0, p.uv), band: bandOf(Math.round(p.uv)).key });
-  }
+  const bars = barsForDay(weather.hourly, key);
+  if (!bars) return null;
   const raw = uvAt(weather.hourly, nowMs);
   const uvRaw = raw === null ? 0 : Math.max(0, raw);
   const uvNow = Math.round(uvRaw);
@@ -101,8 +113,7 @@ export function uvView(weather, nowMs) {
     lines.push(mode === 'tomorrow' ? 'Tomorrow: UV stays low' : 'UV stays low');
     lines.push('No sun protection needed');
   } else {
-    let peak = pts[0];
-    for (const p of pts) if (p.uv > peak.uv) peak = p;
+    const peak = peakOf(pts);
     const pv = Math.round(peak.uv);
     const past = mode === 'today' && nowMs > peak.t;
     lines.push((mode === 'tomorrow' ? 'Tomorrow peaks ' : past ? 'Peaked ' : 'Peaks ') + pv + ' at ' + fmt12(peak.t));
@@ -117,6 +128,30 @@ export function uvView(weather, nowMs) {
     }
   }
   return { mode, dateKey: key, uvNow, band, bars, marker, lines, noProtection: !prot.needed };
+}
+
+/**
+ * Everything the Tomorrow page needs. null when the data does not have tomorrow's high.
+ * feel = inputs for feelPhrase, from tomorrow's warmest hour (so the words match the high).
+ * uv is null when the hours are missing.
+ * @returns {null | {
+ *   high:number, feel:{t:number,a:number,d:number,w:number}|null,
+ *   uv:null|{ mode:'day', bars:{hour:number,uv:number,band:string}[], marker:null, peak:number, band:{key:string,name:string} } }}
+ */
+export function tomorrowView(weather, nowMs) {
+  if (!weather || !Array.isArray(weather.daily)) return null;
+  const key = addDays(dateKey(nowMs), 1);
+  const day = weather.daily.find((d) => d.date === key);
+  if (!day || !Number.isFinite(day.max)) return null;
+  const m = day.atMax;
+  const hourly = Array.isArray(weather.hourly) ? weather.hourly : [];
+  const bars = barsForDay(hourly, key);
+  let uv = null;
+  if (bars) {
+    const peak = Math.round(peakOf(pointsForDay(hourly, key)).uv);
+    uv = { mode: 'day', bars, marker: null, peak, band: bandOf(peak) };
+  }
+  return { high: day.max, feel: m ? { t: m.temp, a: m.apparent, d: m.dew, w: m.wind } : null, uv };
 }
 
 /** Condition text and icon key from a WMO weather code. */

@@ -7,14 +7,24 @@ import { applySettings, type Settings } from './settings.js';
 export function weatherUrl(p: Settings): string {
   return (
     'https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude +
-    '&current=temperature_2m,weather_code,is_day,apparent_temperature,dew_point_2m,wind_speed_10m&hourly=uv_index' +
+    '&current=temperature_2m,weather_code,is_day,apparent_temperature,dew_point_2m,wind_speed_10m' +
+    '&hourly=uv_index,temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m' +
     '&daily=temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset' +
-    '&timezone=' + encodeURIComponent(p.timeZone) + '&forecast_days=2'
+    // Three days, so "tomorrow" is still in the copy we hold just after midnight.
+    '&timezone=' + encodeURIComponent(p.timeZone) + '&forecast_days=3'
   );
 }
 
 export const WEATHER_TTL_MS = 10 * 60000;
 const KEY = 'weather:v1';
+
+/** The "how it feels" inputs for one moment. */
+export interface FeelInputs {
+  temp: number;
+  apparent: number | null;
+  dew: number | null;
+  wind: number | null;
+}
 
 export interface WeatherData {
   temp: number;
@@ -24,7 +34,16 @@ export interface WeatherData {
   wind?: number | null;
   code: number;
   observedAt: number;
-  daily: { date: string; max: number; min: number; uvMax: number; sunrise: number | null; sunset: number | null }[];
+  daily: {
+    date: string;
+    max: number;
+    min: number;
+    uvMax: number;
+    sunrise: number | null;
+    sunset: number | null;
+    /** Conditions in the day's warmest hour. Missing in records cached before it was added. */
+    atMax?: FeelInputs | null;
+  }[];
   hourly: { t: number; uv: number }[];
 }
 
@@ -43,6 +62,23 @@ export function localIso(s: unknown): number | null {
 }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** What it is like in the warmest hour of a day ("2026-12-17"). null when there are no hourly temperatures. */
+function warmestHour(hourly: any, date: string): FeelInputs | null {
+  let best: FeelInputs | null = null;
+  for (let i = 0; i < hourly.time.length; i++) {
+    if (!String(hourly.time[i]).startsWith(date)) continue;
+    const temp = num(hourly.temperature_2m?.[i]);
+    if (temp === null || (best && temp <= best.temp)) continue;
+    best = {
+      temp,
+      apparent: num(hourly.apparent_temperature?.[i]),
+      dew: num(hourly.dew_point_2m?.[i]),
+      wind: num(hourly.wind_speed_10m?.[i]),
+    };
+  }
+  return best;
+}
 
 /** Turn the Open-Meteo reply into our shape. Throws when something we need is missing. */
 export function normaliseWeather(raw: unknown): WeatherData {
@@ -71,6 +107,7 @@ export function normaliseWeather(raw: unknown): WeatherData {
       uvMax: num(d.uv_index_max?.[i]) ?? 0,
       sunrise: localIso(d.sunrise?.[i]),
       sunset: localIso(d.sunset?.[i]),
+      atMax: warmestHour(r.hourly, String(d.time[i])),
     });
   }
   if (daily.length === 0 || !Number.isFinite(daily[0]!.max)) throw new Error('weather: daily empty');

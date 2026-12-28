@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { todayEntry, weatherUsable, WEATHER_MAX_AGE_MS, bandOf, describe as describeCode, protection, uvAt, uvView } from '../public/js/weather-calc.js';
+import { todayEntry, tomorrowView, weatherUsable, WEATHER_MAX_AGE_MS, bandOf, describe as describeCode, protection, uvAt, uvView } from '../public/js/weather-calc.js';
 import { addDays, keyToMs, localToMs } from '../public/js/tz.js';
 import { getWeather, normaliseWeather, weatherUrl } from '../src/weather.js';
 import type { Env } from '../src/env.js';
@@ -122,6 +122,35 @@ describe('after sunset', () => {
   });
 });
 
+describe('tomorrow page', () => {
+  const atMax = { temp: 28.8, apparent: 31, dew: 19, wind: 12 };
+  const withFeel = (shape = SHAPE) => {
+    const w = weather(SHAPE, shape);
+    return { ...w, daily: w.daily.map((d) => (d.date === TOMORROW ? { ...d, atMax } : d)) };
+  };
+  it('has tomorrow\'s high, feel inputs, bars and UV peak, at any time of day', () => {
+    for (const now of [at(0, 1), at(12), at(21), at(23, 59)]) {
+      const v = tomorrowView(withFeel(SHAPE.map((x) => x * 0.5)), now)!;
+      expect(v.high).toBe(29);
+      expect(v.feel).toEqual({ t: 28.8, a: 31, d: 19, w: 12 });
+      expect(v.uv!.bars).toHaveLength(14);
+      expect(v.uv!.bars[6]!.uv).toBeCloseTo(5.3);
+      expect(v.uv!.marker).toBeNull();
+      expect([v.uv!.peak, v.uv!.band.name]).toEqual([5, 'Moderate']);
+    }
+  });
+  it('without feel inputs (an old cached copy) there is still a high', () => {
+    expect(tomorrowView(weather(), at(12))).toMatchObject({ high: 29, feel: null });
+  });
+  it('without tomorrow\'s hours there is no chart; without tomorrow\'s high there is no page', () => {
+    const w = withFeel();
+    expect(tomorrowView({ ...w, hourly: hourly(TODAY) }, at(12))).toMatchObject({ high: 29, uv: null });
+    expect(tomorrowView({ ...w, daily: w.daily.slice(0, 1) }, at(12))).toBeNull();
+    expect(tomorrowView({ ...w, daily: w.daily.map((d) => ({ ...d, max: null })) }, at(12))).toBeNull();
+    expect(tomorrowView(null, at(12))).toBeNull();
+  });
+});
+
 describe('conditions', () => {
   it('maps codes', () => {
     expect(describeCode(0, true)).toEqual({ text: 'Sunny', icon: 'sun' });
@@ -155,6 +184,31 @@ describe('open-meteo handling', () => {
     expect(w.hourly[1]!.uv).toBe(0);
     expect(w.daily[0]!.sunset).toBe(localToMs(2026, 12, 16, 19, 56));
     expect(() => normaliseWeather({})).toThrow();
+  });
+  it('asks for three days, so tomorrow is known just after midnight', () => {
+    const url = new URL(weatherUrl({ latitude: 51.5, longitude: -0.12, timeZone: 'Europe/London' }));
+    expect(url.searchParams.get('forecast_days')).toBe('3');
+    expect(url.searchParams.get('hourly')).toBe('uv_index,temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m');
+  });
+  it('keeps the conditions of each day\'s warmest hour', () => {
+    const w = normaliseWeather({
+      ...raw,
+      hourly: {
+        time: ['2026-12-16T13:00', '2026-12-16T14:00', '2026-12-17T13:00', '2026-12-17T14:00', '2026-12-17T15:00'],
+        uv_index: [9, 8, 9, 8, 6],
+        temperature_2m: [27, 26, 27.5, 29, null],
+        apparent_temperature: [28, 27, 29, 32, 40],
+        dew_point_2m: [12, 12, 18, null, 25],
+        wind_speed_10m: [10, 11, 12, 0, 14],
+      },
+      daily: { ...raw.daily, time: ['2026-12-16', '2026-12-17', '2026-12-18'], temperature_2m_max: [27, 29, 30] },
+    });
+    expect(w.daily.map((d) => d.atMax)).toEqual([
+      { temp: 27, apparent: 28, dew: 12, wind: 10 },
+      { temp: 29, apparent: 32, dew: null, wind: 0 },
+      null,
+    ]);
+    expect(normaliseWeather(raw).daily[0]!.atMax).toBeNull();
   });
   it('caches 10 minutes, then serves the last good copy marked stale', async () => {
     const store = kv();
