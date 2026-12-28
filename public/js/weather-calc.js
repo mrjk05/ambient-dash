@@ -132,7 +132,7 @@ export function uvView(weather, nowMs) {
 
 /**
  * Everything the Tomorrow page needs. null when the data does not have tomorrow's high.
- * feel = inputs for feelPhrase, from tomorrow's warmest hour (so the words match the high).
+ * feel = inputs for feelPhrase: the high itself, and the rest from tomorrow's warmest hour (so the words match the high).
  * uv is null when the hours are missing.
  * @returns {null | {
  *   high:number, feel:{t:number,a:number,d:number,w:number}|null,
@@ -151,7 +151,7 @@ export function tomorrowView(weather, nowMs) {
     const peak = Math.round(peakOf(pointsForDay(hourly, key)).uv);
     uv = { mode: 'day', bars, marker: null, peak, band: bandOf(peak) };
   }
-  return { high: day.max, feel: m ? { t: m.temp, a: m.apparent, d: m.dew, w: m.wind } : null, uv };
+  return { high: day.max, feel: m ? { t: day.max, a: m.apparent, d: m.dew, w: m.wind } : null, uv };
 }
 
 /** Condition text and icon key from a WMO weather code. */

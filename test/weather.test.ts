@@ -132,7 +132,8 @@ describe('tomorrow page', () => {
     for (const now of [at(0, 1), at(12), at(21), at(23, 59)]) {
       const v = tomorrowView(withFeel(SHAPE.map((x) => x * 0.5)), now)!;
       expect(v.high).toBe(29);
-      expect(v.feel).toEqual({ t: 28.8, a: 31, d: 19, w: 12 });
+      // T is the high on the screen, not the hourly 28.8, so number and words agree.
+      expect(v.feel).toEqual({ t: 29, a: 31, d: 19, w: 12 });
       expect(v.uv!.bars).toHaveLength(14);
       expect(v.uv!.bars[6]!.uv).toBeCloseTo(5.3);
       expect(v.uv!.marker).toBeNull();
