@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { billsView, countdownView, keepCalendar, calendarsDown, downNote, KIND_NAMES, kindNames, endOf, rangeLabel, todayView, untilLabel, weekView } from '../public/js/select.js';
-import { ageText, shoppingFit, splitQty } from '../public/js/fmt.js';
+import { ageText, billsFit, shoppingFit, splitQty } from '../public/js/fmt.js';
 import { localToMs } from '../public/js/tz.js';
 
 // Tuesday 15 Dec 2026, 11:15.
@@ -126,12 +126,20 @@ describe('Week', () => {
 });
 
 describe('shopping and text helpers', () => {
-  it('fits 10 landscape, 9 portrait, and counts the rest', () => {
+  it('fits 10 landscape, 8 portrait, and counts the rest', () => {
     expect(shoppingFit(4, 'land')).toEqual({ shown: 4, more: 0 });
     expect(shoppingFit(10, 'land')).toEqual({ shown: 10, more: 0 });
     expect(shoppingFit(14, 'land')).toEqual({ shown: 10, more: 4 });
-    expect(shoppingFit(10, 'port')).toEqual({ shown: 9, more: 1 });
+    expect(shoppingFit(10, 'port')).toEqual({ shown: 8, more: 2 });
+    expect(shoppingFit(8, 'port')).toEqual({ shown: 8, more: 0 });
+    expect(shoppingFit(9, 'port')).toEqual({ shown: 8, more: 1 });
     expect(shoppingFit(0, 'port')).toEqual({ shown: 0, more: 0 });
+  });
+  it('shows up to 4 bills, else 3 and a count', () => {
+    expect(billsFit(0)).toEqual({ shown: 0, more: 0 });
+    expect(billsFit(4)).toEqual({ shown: 4, more: 0 });
+    expect(billsFit(5)).toEqual({ shown: 3, more: 2 });
+    expect(billsFit(40)).toEqual({ shown: 3, more: 37 });
   });
   it('splits quantities', () => {
     expect(splitQty('Avocados x3')).toEqual({ name: 'Avocados', qty: '×3' });

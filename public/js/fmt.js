@@ -9,9 +9,9 @@ export function ageText(ms) {
   return Math.floor(h / 24) + 'd';
 }
 
-/** Shopping items: how many to show on the page and what is left over. */
+/** Shopping items: how many fit on the page without going behind the clock, and what is left over. */
 export function shoppingFit(total, orientation) {
-  const fit = orientation === 'port' ? 9 : 10;
+  const fit = orientation === 'port' ? 8 : 10;
   return { shown: Math.min(total, fit), more: Math.max(0, total - fit) };
 }
 
@@ -20,4 +20,10 @@ export function splitQty(text) {
   const m = /^(.*?)\s*[x×]\s*(\d{1,3})$/i.exec(text);
   if (m && m[1]) return { name: m[1], qty: '×' + m[2] };
   return { name: text, qty: '' };
+}
+
+/** The Bills list on the Week page has 4 rows. With more bills, the last row says "+2 more". */
+export function billsFit(total) {
+  const shown = total > 4 ? 3 : total;
+  return { shown, more: total - shown };
 }

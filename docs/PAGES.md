@@ -64,6 +64,22 @@ show(S, now) {
 
 Each of the three also has a `status`. Show a friendly message when it is not `ok` or `stale`. `scripts/demo-data.mjs` shows a full example.
 
+## Leave room for the clock
+
+The big clock sits in the bottom right corner, on top of every page. Your page stops above it by itself.
+
+To use the space to the left of the clock too, place a box there. A page's `id` is `p-` and your own id, so for `dinner`:
+
+```css
+#p-dinner .extra { position: absolute; left: var(--pad); bottom: var(--pad); width: var(--clk-free); height: var(--clk-h); }
+```
+
+| Size | What it is | Landscape | Portrait |
+| --- | --- | --- | --- |
+| `--clk-w`, `--clk-h` | The clock tile | 440 × 160 | 384 × 150 |
+| `--clk-free` | The free width to the left of it | 484 | 288 |
+| `--clk-top` | From the bottom of the screen to just above the clock | 216 | 206 |
+
 ## Helpers
 
 From `../page-kit.js`:
@@ -82,7 +98,7 @@ These follow the light and dark looks by themselves:
 
 | Class | Looks like |
 | --- | --- |
-| `ds-hero` | The one loud block. Use one per page |
+| `ds-hero` | The loud block. Use one per page (the clock is one too) |
 | `ds-block` | A quiet block |
 | `ds-head` | A giant headline |
 | `ds-title` | A title |

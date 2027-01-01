@@ -1,5 +1,5 @@
 // Draws the four built-in pages. Everything from events, items and weather goes in with textContent only.
-import { ageText, shoppingFit, splitQty } from './fmt.js';
+import { ageText, billsFit, shoppingFit, splitQty } from './fmt.js';
 import { billsView, dayLabel, downNote, kindNames, timeLabel, todayView, untilLabel, weekView } from './select.js';
 import { DAY_NAMES, fmtHM, parts } from './tz.js';
 import { el, fit, fitWidth, kindIcon, q, svg } from './page-kit.js';
@@ -39,9 +39,6 @@ export function renderToday(root, S, now, o) {
   q(root, '.dn').textContent = wd;
   q(root, '.dd').textContent = ' ' + p.d;
   fitWidth(q(root, '.ds-head'), o === 'port' ? 150 : 158, 90);
-  q(root, '.ls').textContent = fmtHM(now);
-  q(root, '.pn .n').textContent = String(p.d);
-  q(root, '.pn .tm').textContent = fmtHM(now);
 
   const list = q(root, '.list');
   const quiet = q(root, '.quiet');
@@ -105,7 +102,7 @@ export function renderToday(root, S, now, o) {
   for (const x of rows) {
     const smallH = x.small ? x.r.querySelector('small').offsetHeight + 6 : 0;
     const isHero = x.r.classList.contains('ds-hero');
-    const size = o === 'port' ? 38 : 50;
+    const size = o === 'port' ? 44 : 50;
     fit(x.f, x.r.clientHeight - (isHero ? 28 : 10) - smallH, isHero && x.r.classList.contains('solo') ? size + 6 : size, 26);
   }
 
@@ -113,10 +110,19 @@ export function renderToday(root, S, now, o) {
   qq.replaceChildren();
   if (v.tomorrow.length === 0) qq.append(el('span', '', 'Nothing on'));
   for (const e of v.tomorrow) {
-    const s = el('span');
-    s.append(kindIcon(e.kind, names[e.kind]));
-    s.append(document.createTextNode(e.title + (e.allDay ? '' : ' ' + fmtHM(e.start))));
+    // A long title is cut, its time stays.
+    const s = el('span', 'qi');
+    s.append(kindIcon(e.kind, names[e.kind]), el('span', 'qn', e.title));
+    if (!e.allDay) s.append(el('span', 'qt', fmtHM(e.start)));
     qq.append(s);
+  }
+  // Landscape: one line each, so make the letters a bit smaller before cutting a title.
+  qq.style.fontSize = '';
+  if (o === 'land') {
+    const cut = () => [...qq.querySelectorAll('.qn')].some((n) => n.scrollWidth > n.clientWidth);
+    for (let s = 27; s >= 23 && cut(); s--) qq.style.fontSize = s + 'px';
+  } else {
+    for (const s of qq.querySelectorAll('.qi')) s.classList.toggle('cut', s.offsetHeight > 3.5 * 1.12 * 25);
   }
   setStale(root, S.data.calendar.updatedAt, now);
   setNote(root, S);
@@ -189,7 +195,7 @@ export function renderWeek(root, S, now, o) {
     q(t, '.fit').textContent = e.title;
     q(t, '.sb').textContent = [e.detail, e.location].filter(Boolean).join(' · ');
   });
-  // The bills line takes space from the blocks, so it goes in before anything is measured.
+  // The bills take space from the blocks, so they go in before anything is measured.
   drawBills(root, msg ? [] : billsView(events, now));
   // Sizes need the final layout.
   const tt = q(hero, '.tt');
@@ -199,12 +205,16 @@ export function renderWeek(root, S, now, o) {
     const t = tiles[i];
     const box = q(t, '.ds-title');
     fit(q(t, '.fit'), box.clientHeight, o === 'port' ? 44 : 46, 26);
+    // Landscape has little room for the place: make it a bit smaller before cutting it.
+    const place = q(t, '.sb');
+    place.style.fontSize = '';
+    if (o === 'land') for (let s = 18; s >= 16 && place.scrollWidth > place.clientWidth; s--) place.style.fontSize = s + 'px';
   });
   setStale(root, S.data && S.data.calendar && S.data.calendar.updatedAt, now);
   setNote(root, S);
 }
 
-/** The quiet Bills line. As many as fit, then "+2 more". A long name is cut, its amount stays. */
+/** The quiet Bills list beside the clock, one per row. With too many, the last row says "+2 more". */
 function drawBills(root, bills) {
   const box = q(root, '.bills');
   const has = bills.length > 0;
@@ -213,28 +223,14 @@ function drawBills(root, bills) {
   box.replaceChildren();
   if (!has) return;
   const row = el('div', 'bl-row');
+  const { shown, more } = billsFit(bills.length);
+  for (const b of bills.slice(0, shown)) {
+    const it = el('span', 'bl-it');
+    it.append(el('span', 'bl-d', b.day), el('span', 'bl-n', b.name), el('b', 'bl-a', b.amount));
+    row.append(it);
+  }
+  if (more) row.append(el('span', 'bl-more', '+' + more + ' more'));
   box.append(el('span', 'ds-label', 'Bills'), row);
-  const build = (n) => {
-    row.replaceChildren();
-    bills.slice(0, n).forEach((b) => {
-      const it = el('span', 'bl-it');
-      it.append(el('span', 'bl-d', b.day), el('span', 'bl-n', b.name), el('b', 'bl-a', b.amount));
-      row.append(it);
-    });
-    if (n < bills.length) row.append(el('span', 'bl-more', '+' + (bills.length - n) + ' more'));
-  };
-  const fits = () => row.scrollWidth <= row.clientWidth + 1;
-  let n = bills.length;
-  build(n);
-  // Slightly smaller letters first, then fewer bills.
-  const small = () => {
-    for (const s of ['', '23px', '21px', '20px']) {
-      row.style.fontSize = s;
-      if (fits()) return true;
-    }
-    return false;
-  };
-  while (!small() && n > 1) build(--n);
 }
 
 /* ---------------- Weather ---------------- */
@@ -335,8 +331,8 @@ export function renderWeather(root, S, now, o) {
     q(root, '.num').textContent = String(v.uvNow);
     q(root, '.band').textContent = v.band.name;
     q(root, '.barbox').replaceChildren(bars(v, o));
-    fwd[0].textContent = v.lines[0];
-    fwd[1].textContent = v.lines[1];
+    // Keep "until 3:50 PM" together when the line wraps.
+    v.lines.forEach((t, i) => { fwd[i].textContent = t.replace(/(until|ended|at|to|up) (\d\S*) (?=[AP]M)/g, '$1\u00a0$2\u00a0'); });
   }
   setStale(root, w.updatedAt, now);
 }

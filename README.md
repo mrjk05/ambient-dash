@@ -6,6 +6,7 @@ Today, this week, the weather and the shopping list, in type big enough to read 
 
 ![Two iPads: Today in the light look, This week in the dark look](docs/images/hero.png)
 
+- 🕙 **A big clock on every page.** Always in the same corner, so one glance is enough.
 - 📅 **Your real calendars.** Google and Outlook, side by side. The same event in two calendars shows once.
 - 🌗 **Paper by day, slate by night.** It switches at your own sunset. Press and hold the screen to pick a look yourself.
 - 🔄 **Any way up.** Landscape and portrait both work.
@@ -13,7 +14,7 @@ Today, this week, the weather and the shopping list, in type big enough to read 
 - ☀️ **Weather in plain words.** "Feels nice." Plus when you need sunscreen.
 - 🌤️ **Tomorrow page.** The expected high, how it will feel, and the UV chart. With no forecast, the page is skipped.
 - ⏳ **Countdown page.** Put an hourglass in an event title and it counts down the days.
-- 💸 **Bills line.** All-day events like "Rent $1,800" become one quiet line on the Week page.
+- 💸 **Bills list.** All-day events like "Rent $1,800" become a small, quiet list on the Week page.
 - ✂️ **Short titles.** Long invite titles are cut to 4 words or fewer.
 - 🔒 **Private.** It runs in your own Cloudflare account, behind your own key. No ads, no tracking.
 - 🧩 **Easy to change.** Plain HTML, CSS and JavaScript. A new page is one small file.
@@ -90,7 +91,7 @@ The [full setup guide](docs/SETUP.md) has where to find your calendar links and 
 
 **Countdown.** Put ⏳ (or ⌛) anywhere in an event title, like `⏳ Beach holiday`. The Countdown page shows the days left, up to a year ahead. The hourglass is hidden on screen. With no hourglass events, the page is skipped.
 
-**Bills.** Make an **all-day** event with a dollar amount at the end of the title: `Gym - $43` or `Rent $1,800`. It does not show as an event. The Week page gets one small line, like `Bills  Fri Insurance $86  Mon Rent $1,800`, for the next 7 days. A timed event with a `$` is not a bill.
+**Bills.** Make an **all-day** event with a dollar amount at the end of the title: `Gym - $43` or `Rent $1,800`. It does not show as an event. The Week page gets a small list beside the clock, like `Fri Insurance $86` and `Mon Rent $1,800`, for the next 7 days. It has 4 rows. With more bills, the last row says `+2 more`. A timed event with a `$` is not a bill.
 
 **Short titles.** Titles over 4 words are cut down, so they fit big on the wall: "Remember we should not water the new lawn" becomes "Don't water lawn".
 

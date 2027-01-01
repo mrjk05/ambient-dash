@@ -5,6 +5,7 @@ import { sleeps, upcoming } from '../public/js/pages/sleeps.js';
 import { countdown } from '../public/js/pages/countdown.js';
 import { tomorrow } from '../public/js/pages/tomorrow.js';
 import { localToMs } from '../public/js/tz.js';
+import html from '../public/index.html?raw';
 
 describe('page list', () => {
   it('every page has its own id and a draw function', () => {
@@ -23,6 +24,16 @@ describe('page list', () => {
   it('the tomorrow page comes right after Weather', () => {
     const ids = PAGES.map((p) => p.id);
     expect(ids.indexOf('tomorrow')).toBe(ids.indexOf('weather') + 1);
+  });
+});
+
+describe('the clock', () => {
+  it('is there once, in the frame, after all pages and not inside one', () => {
+    expect(html.match(/id="clock"/g)).toHaveLength(1);
+    const lastPage = html.lastIndexOf('</section>');
+    const clock = html.indexOf('id="clock"');
+    expect(clock).toBeGreaterThan(lastPage);
+    expect(clock).toBeLessThan(html.indexOf('id="menu"'));
   });
 });
 

@@ -23,8 +23,6 @@
 
   <section class="design t1" id="p-today"><div class="w">
     <div class="ds-head"><span class="dn"></span><span class="dd"></span></div>
-    <div class="ds-sub ls"></div>
-    <div class="pn"><div class="n"></div><div class="ds-sub tm"></div></div>
     <div class="list"></div>
     <div class="quiet"><span class="ds-label">Tomorrow</span><div class="q ds-quiet"></div></div>
     <div class="cnote"></div>
@@ -59,9 +57,10 @@
     <div class="ds-sub sub"><span class="ic"></span><span class="cond"></span></div>
     <div class="hl"><div><small>H</small><b class="hi"></b></div><div><small>L</small><b class="lo"></b></div></div>
     <div class="ds-block card">
-      <div class="rd"><div class="ds-label">UV now</div><div class="num"></div><div class="band"></div><div class="fwd"><div></div><div></div></div></div>
+      <div class="rd"><div class="ds-label">UV now</div><div class="num"></div><div class="band"></div></div>
       <div class="barbox"></div>
     </div>
+    <div class="fwd"><div></div><div></div></div>
     <div class="stale"></div>
   </div></section>
 
@@ -71,6 +70,9 @@
     <div class="more"></div>
     <div class="stale"></div>
   </div></section>
+
+  <!-- One clock above all pages, so it stays put when they change. app.js draw() fills it. -->
+  <div id="clock" class="ds-hero"></div>
 
 </div></div>
 

@@ -46,7 +46,7 @@ export const sleeps = {
     const [next, ...rest] = upcoming(EVENTS, now);
     q(root, '.name').textContent = next.name;
     q(root, '.days').textContent = sleepText(next.days);
-    fit(q(root, '.days'), 260, orient === 'land' ? 190 : 150, 60);
+    fit(q(root, '.days'), orient === 'land' ? 160 : 260, orient === 'land' ? 140 : 150, 60);
     q(root, '.page-list').replaceChildren(
       ...rest.slice(0, 2).map((e) => {
         const row = el('div', 'ds-block page-row');

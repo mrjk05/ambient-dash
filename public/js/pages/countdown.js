@@ -66,7 +66,21 @@ export const countdown = {
       row.append(b);
     }
     row.hidden = rest.length === 0;
-    for (const f of row.querySelectorAll('.cd-title .fit')) fitLines(f, 2, 38, 22);
+    // One block has the whole height beside the clock. Two share it, so they get smaller letters.
+    const solo = rest.length === 1;
+    row.classList.toggle('solo', solo);
+    const small = [...row.querySelectorAll('.cd-title .fit')];
+    const oneLine = (f) => {
+      fitLines(f, 1, 26, 22);
+      return !f.style.webkitLineClamp;
+    };
+    // Portrait: the dates show when both titles fit on one line. Else the titles get two lines.
+    row.classList.toggle('dated', !land && !solo && small.map(oneLine).every(Boolean));
+    for (const f of small) {
+      if (solo) fitLines(f, 2, land ? 42 : 32, 22);
+      else if (land) fitLines(f, 1, 32, 20);
+      else if (!row.classList.contains('dated')) fitLines(f, 2, 26, 20);
+    }
     fitLines(fit, 2, land ? 76 : 72, 34);
     const num = q(root, '.cd-num');
     const unit = q(root, '.cd-u');

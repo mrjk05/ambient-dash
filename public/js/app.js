@@ -3,7 +3,7 @@ import { parseMode, parseOverride, pickTheme, sunClock, THEME_COLORS } from './t
 import { keepCalendar } from './select.js';
 import { PAGES } from './pages.js';
 import { buildPages, pickShown } from './page-kit.js';
-import { minutesOfDay, setTimeZone } from './tz.js';
+import { fmtHM, minutesOfDay, setTimeZone } from './tz.js';
 
 const FETCH_MS = 5 * 60000;
 const FETCH_TIMEOUT_MS = 20000;
@@ -11,6 +11,7 @@ const SIZE = { land: [1024, 768], port: [768, 1024] };
 
 const root = document.documentElement;
 const frame = document.getElementById('frame');
+const clock = document.getElementById('clock');
 const unlock = document.getElementById('unlock');
 const pages = buildPages(PAGES, frame);
 
@@ -112,6 +113,7 @@ const drawn = new Map();
 function draw(force) {
   const now = Date.now();
   updateTheme(now);
+  clock.textContent = fmtHM(now);
   const minute = Math.floor(now / 60000);
   pages.forEach((p, i) => {
     const key = minute + '|' + orient + '|' + S.lastOk + '|' + (S.data ? S.data.generatedAt : 0);

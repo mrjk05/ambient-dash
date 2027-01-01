@@ -15,6 +15,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 #frame .design{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .9s ease}
 #frame .design.active{opacity:1}
 .fit{display:block;overflow-wrap:anywhere}
+
+/* ---------- The clock: one dark tile, bottom right, above every page ----------
+   Pages must keep this corner free. --clk-top: distance from the bottom edge to just above the tile.
+   --clk-free: the width left over beside it. */
+#frame{--clk-w:440px;--clk-h:160px;--clk-top:calc(var(--pad) + var(--clk-h) + 16px);--clk-free:484px}
+#frame.port{--clk-w:384px;--clk-h:150px;--clk-free:288px}
+#clock{position:absolute;right:var(--pad);bottom:var(--pad);width:var(--clk-w);height:var(--clk-h);z-index:3;
+  display:flex;align-items:center;justify-content:center;padding-right:.04em;
+  font-size:156px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.port #clock{font-size:138px}
+#clock:empty{display:none}
 .cnote{position:absolute;left:30px;bottom:12px;z-index:2;font-size:18px;font-weight:600;color:var(--ink-2);letter-spacing:0}
 .stale{position:absolute;right:30px;bottom:12px;z-index:2;font-size:18px;font-weight:600;color:var(--ink-2);letter-spacing:0}
 
@@ -30,42 +41,45 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .t1 .r.ds-hero small{color:var(--hero-ink)}
 .t1 .r.solo em{display:none}
 .t1 .list{margin:0 -14px}
-.t1 .quiet{flex:none}
-.t1 .quiet .ds-label{display:block;margin-bottom:8px}
-.t1 .quiet .q{font-weight:700;letter-spacing:-.01em;display:flex;min-width:0}
-.t1 .quiet .q span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#frame .t1 .quiet .ki{width:24px;height:24px;margin-right:12px;vertical-align:middle;position:relative;top:-2px}
+/* Tomorrow sits beside the clock. */
+.t1 .quiet{flex:none;width:var(--clk-free);height:var(--clk-h);display:flex;flex-direction:column;justify-content:center}
+#frame .t1 .quiet .ds-label{margin-bottom:8px}
+.t1 .quiet .q{font-weight:700;letter-spacing:-.01em;display:flex;flex-direction:column;gap:4px;min-width:0}
+.t1 .quiet .qi{display:flex;align-items:center;min-width:0}
+.t1 .quiet .qn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t1 .quiet .qt{flex:none;margin-left:.3em}
+#frame .t1 .quiet .ki{width:24px;height:24px;margin-right:12px}
 .t1 .r b .fit{position:relative;padding-left:calc(max(20px,.62em) + .3em)}
 #frame .t1 .r b .fit .ki{position:absolute;left:0;top:calc((1.02em - max(20px,.62em)) / 2 + .07em);width:max(20px,.62em);height:max(20px,.62em)}
 .t1 .msg{font-weight:800;letter-spacing:-.03em}
-.land .t1 .ds-head{font-size:158px;white-space:nowrap;margin-left:-4px}
-#frame.land .t1 .ds-sub{margin-top:0;font-size:95px;font-weight:800;letter-spacing:-.045em;line-height:.74}
-.land .t1 .pn{display:none}
-.land .t1 .list{gap:8px;padding-top:30px}
+.land .t1 .ds-head{font-size:158px;margin-left:-4px}
+#frame .t1 .ds-head{white-space:nowrap}
+.land .t1 .list{gap:8px;padding-top:8px}
 .land .t1 .r{height:78px}
 .land .t1 .r em{width:270px;font-size:72px}
 .land .t1 .r em.ad{font-size:46px}
 .land .t1 .r b{font-size:50px}
 .land .t1 .r.ds-hero{height:132px}
 .land .t1 .r.ds-hero small{font-size:28px}
-.land .t1 .quiet{display:flex;align-items:flex-start;padding-left:16px;min-height:112px}
-.land .t1 .quiet .ds-label{width:270px;flex:none;margin:0;padding-top:4px}
-.land .t1 .quiet .q{font-size:28px;flex-direction:column;gap:4px;flex:1}
+.land .t1 .quiet .q{font-size:28px}
 .port .t1 .ds-head{font-size:150px;margin-left:-6px}
-.port .t1 .dd{display:none}
-.port .t1 .pn{display:flex;align-items:center;gap:52px;margin-top:14px;margin-left:-8px}
-.port .t1 .pn .n{font-size:240px;line-height:.74;letter-spacing:-.08em;font-weight:800;color:var(--head)}
-#frame.port .t1 .pn .ds-sub{color:var(--ink-2);font-size:120px;font-weight:800;letter-spacing:-.05em;line-height:.74;margin:0}
-.port .t1 .ds-sub.ls{display:none}
 .port .t1 .list{gap:18px}
-.port .t1 .r{height:96px}
-.port .t1 .r em{width:190px;font-size:64px}
-.port .t1 .r em.ad{font-size:38px}
-.port .t1 .r b{font-size:38px}
-.port .t1 .r.ds-hero{height:156px}
+.port .t1 .r{height:112px}
+.port .t1 .r em{width:206px;font-size:70px}
+.port .t1 .r em.ad{font-size:40px}
+.port .t1 .r b{font-size:44px}
+.port .t1 .r.ds-hero{height:176px}
 .port .t1 .r.ds-hero small{font-size:28px}
-.port .t1 .quiet .q{flex-direction:column;font-size:30px;gap:6px}
-.port .t1 .quiet{min-height:150px}
+.port .t1 .quiet .q{font-size:25px;gap:6px}
+/* Portrait is narrow: a title and its time wrap like normal text, and the list grows upwards.
+   Over 3 lines (.cut) the title is cut to 2 and the time stays on the right. */
+.port .t1 .quiet{height:auto;min-height:var(--clk-h)}
+.port .t1 .quiet .qi{display:block;position:relative;padding-left:36px;line-height:1.12}
+.port .t1 .quiet .qn{white-space:normal;overflow-wrap:anywhere;padding-right:.3em}
+.port .t1 .quiet .qt{white-space:nowrap;margin-left:0}
+#frame.port .t1 .quiet .ki{position:absolute;left:0;top:2px;margin:0}
+.port .t1 .quiet .cut{display:flex;align-items:flex-start}
+.port .t1 .quiet .cut .qn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
 
 /* ---------- Week ---------- */
 .c1 .wrap{position:absolute;inset:var(--pad);display:flex;flex-direction:column}
@@ -103,8 +117,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .c1 .side{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
 .c1 .side .t{flex:1 1 0}
 .land .c1 .grid.solo{grid-template-columns:1fr}
+/* The blocks on the right stop above the clock. The big one does too when something sits beside the clock. */
+.land .c1 .side{padding-bottom:calc(var(--clk-h) + 16px)}
+.land .c1.has-bills .hero,.land .c1 .grid.solo .hero{margin-bottom:calc(var(--clk-h) + 16px)}
 .port .c1 .grid.solo{grid-template-rows:1fr}
-.c1 .t{padding:18px 32px;display:grid;grid-template-columns:auto auto 1fr auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"dot dl . tm" "title title title title" "sb sb sb sb";align-items:center;min-height:0;overflow:hidden}
+.c1 .t{padding:8px 32px 10px;display:grid;grid-template-columns:auto auto 1fr auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"dot dl sb tm" "title title title title";align-items:center;min-height:0;overflow:hidden}
 .c1 .t .top,.c1 .t .dl{display:contents}
 .c1 .t .ds-label{grid-area:dl}
 .c1 .t .ico{grid-area:dot;display:flex;margin-right:12px}
@@ -112,14 +129,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .c1 .t .tm{grid-area:tm;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--block-accent);white-space:nowrap;justify-self:end}
 .c1 .t .ds-title{grid-area:title;align-self:stretch;display:flex;align-items:center;min-height:0;min-width:0;overflow:hidden}
 .c1 .t .ds-title .fit{width:100%;padding-bottom:.12em}
-.c1 .t .sb{grid-area:sb;font-weight:600;color:var(--block-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.c1 .t .sb{grid-area:sb;margin:0 14px 0 16px;font-weight:600;color:var(--block-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .c1 .t.empty{display:none}
 .land .c1 .grid{grid-template-columns:1.1fr 1fr}
 .land .c1 .hero .ds-title{font-size:92px}
+.land .c1 .side{gap:12px}
+.land .c1 .t{padding:8px 26px}
 .land .c1 .t .ds-title{font-size:46px}
-.land .c1 .t .sb{font-size:22px}
-.land .c1 .t .tm{font-size:40px}
-.port .c1 .wrap{inset:34px var(--pad) var(--pad)}
+/* Small day and time, so the place fits between them. */
+#frame.land .c1 .t .ds-label{font-size:20px;letter-spacing:.04em}
+.land .c1 .t .sb{font-size:19px;letter-spacing:-.015em;margin:0 5px 0 8px}
+.land .c1 .t .tm{font-size:29px}
+.land .c1 .t .ico{margin-right:9px}
+#frame.land .c1 .t .ki{width:24px;height:24px}
+.port .c1 .wrap{inset:34px var(--pad) var(--clk-top)}
 .port .c1 .hd{display:block;position:relative;margin-bottom:16px}
 .port .c1 .ds-head{font-size:100px}
 .port .c1 .ds-sub{margin-top:8px}
@@ -128,33 +151,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .port .c1 .ch{width:94px;height:100px}
 #frame.port .c1 .ch .mk .ki{width:18px;height:18px}
 .port .c1 .lg{position:absolute;right:0;top:112px;margin:0}
-.port .c1 .grid{grid-template-rows:290px 1fr;gap:16px}
-.port .c1 .hero{padding:24px 36px 26px}
+.port .c1 .grid{grid-template-rows:184px 1fr;gap:12px}
+.port .c1 .hero{padding:16px 36px 14px}
 .port .c1 .hero .ds-title{font-size:90px;line-height:.95}
 .port .c1 .hero .toprow{display:flex;justify-content:space-between;align-items:center}
 .port .c1 .hero .allday{margin:0;font-size:52px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
-.port .c1 .hero .hint{margin-top:10px}
-.port .c1 .side{gap:16px}
-.port .c1 .t{padding:12px 32px 20px;grid-template-areas:"dot dl sb tm" "title title title title";grid-template-columns:auto auto 1fr auto;column-gap:0;grid-template-rows:auto minmax(0,1fr)}
-.port .c1 .t .sb{font-size:22px;justify-self:stretch;margin-left:18px}
+.port .c1 .hero .hint{margin-top:2px}
+.port .c1 .hero .tt{margin-top:8px}
+.port .c1 .side{gap:10px}
+.port .c1 .t .sb{font-size:22px}
+.port .c1 .t{padding:7px 32px 6px}
 .port .c1 .t .ds-title{font-size:44px;align-items:flex-end;line-height:1.08}
-.port .c1 .t .tm{font-size:44px}
+.port .c1 .t .tm{font-size:36px}
 
-/* Bills line: quiet, one row, never wraps. app.js drawBills picks how many fit. */
-.bills{position:absolute;left:var(--pad);right:var(--pad);bottom:40px;height:34px;z-index:1;display:flex;align-items:center;gap:24px;white-space:nowrap;font-size:25px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
+/* Bills: quiet, beside the clock, one per row. render.js drawBills picks how many. */
+.bills{position:absolute;left:var(--pad);bottom:var(--pad);width:var(--clk-free);height:var(--clk-h);z-index:1;display:flex;align-items:center;gap:22px;white-space:nowrap;font-size:25px;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink-2)}
 #frame .bills .ds-label{flex:none;font-size:20px}
-.bl-row{flex:1;min-width:0;display:flex;gap:26px;overflow:hidden}
-.bl-it{display:flex;min-width:0;flex:none;max-width:100%;gap:.3em}
-.bl-d,.bl-a,.bl-more{flex:none}
-.bl-n{min-width:0;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.bl-row{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bl-it{display:flex;min-width:0;max-width:100%;gap:.3em}
+.bl-d,.bl-a{flex:none}
+.bl-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .bl-a{color:var(--ink);font-weight:800}
-.port .bills{font-size:23px;gap:18px}
-.port .bl-row{gap:20px}
-#frame .c1.has-bills .wrap{bottom:84px}
-#frame.port .c1.has-bills .grid{grid-template-rows:232px 1fr}
-.port .c1.has-bills .hero{padding:18px 36px 16px}
-.port .c1.has-bills .hero .hint{margin-top:2px}
-.port .c1.has-bills .t{padding:10px 32px 14px}
+.port .bills{flex-direction:column;align-items:stretch;justify-content:center;gap:5px;font-size:22px}
+.port .bl-row{flex:none;gap:0}
 
 /* ---------- Weather ---------- */
 .w1 .wrap{position:absolute;inset:0;padding:var(--pad)}
@@ -170,9 +189,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .w1 .hl b{text-align:right;font-weight:800;color:var(--ink);letter-spacing:-.04em;line-height:1.05;font-size:110px}
 .w1 .card{position:absolute;display:flex}
 .w1 .num{font-weight:800;letter-spacing:-.045em;line-height:.9;font-size:170px;color:var(--block-ink)}
-.w1 .band{font-weight:800;letter-spacing:-.03em;font-size:42px;color:var(--block-ink);white-space:nowrap;margin-top:6px}
-.w1 .fwd{font-size:24px;line-height:1.3;color:var(--block-ink-2);font-weight:600}
-.w1 .fwd div{white-space:nowrap}
+.w1 .band{font-weight:800;letter-spacing:-.03em;font-size:42px;color:var(--block-ink)}
+.w1 .rd{display:flex;align-items:baseline;gap:18px;white-space:nowrap}
+.w1 .fwd{position:absolute}
 /* The UV chart (bars() in render.js), also on the Tomorrow page. */
 .bars{display:block}
 .bars .tr{fill:var(--track)}
@@ -184,20 +203,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .w1 .nodata{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);margin-top:24px}
 .land .w1 .big{margin-left:-4px;font-size:220px}
 .land .w1 .hl{right:var(--pad);top:36px}
-.land .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:322px;padding:18px 36px 22px;gap:24px}
-.land .w1 .rd{flex:1;min-width:0;display:flex;flex-direction:column}
-.land .w1 .num{margin-top:4px;font-size:140px}
+/* The UV block is beside the clock. What comes next (peak, sun protection) is above the clock. */
+.land .w1 .card{left:var(--pad);bottom:var(--pad);width:var(--clk-free);height:330px;padding:16px 34px;flex-direction:column;justify-content:space-between}
+.land .w1 .num{font-size:80px}
 .land .w1 .feel{max-width:700px}
-.land .w1 .fwd{margin-top:auto;font-size:23px}
-.land .w1 .bars{width:520px;height:auto;flex:none}
-.land .w1 .band{margin-top:2px;margin-bottom:6px}
+.land .w1 .band{font-size:36px}
+.land .w1 .bars{width:384px;height:auto;margin:0 auto}
+.land .bars .xl{font-size:31px} /* the chart is drawn small here, so its labels are drawn bigger */
+.land .w1 .fwd{right:var(--pad);bottom:var(--clk-top);width:var(--clk-w);font-size:28px;line-height:1.4;font-weight:700;color:var(--ink);white-space:nowrap}
 .port .w1 .big{font-size:240px;margin-left:-4px}
 .port .w1 .hl{right:var(--pad);top:36px}
-.port .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--pad);height:556px;padding:26px 36px 26px;flex-direction:column}
-.port .w1 .rd{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:24px}
-.port .w1 .rd .ds-label{flex:0 0 100%;margin-bottom:6px}
-.port .w1 .num{font-size:136px}
-.port .w1 .fwd{flex:0 0 100%;margin-top:8px;margin-bottom:12px;font-size:26px}
+.port .w1 .card{left:var(--pad);right:var(--pad);bottom:var(--clk-top);height:432px;padding:20px 36px;flex-direction:column;justify-content:space-between}
+.port .w1 .num{font-size:104px}
+/* Beside the clock: the sky on top, then the peak and sun protection. */
+.w1 .ic:empty{display:none}
+#frame.port .w1 .sub{font-size:30px}
+.port .w1 .sub{position:absolute;left:var(--pad);bottom:calc(var(--pad) + var(--clk-h) - 46px);margin:0}
+.port .w1 .fwd{left:var(--pad);bottom:var(--pad);width:var(--clk-free);height:98px;font-size:22px;line-height:1.3;font-weight:600;color:var(--ink-2)}
 .port .w1 .bars{margin-top:auto;width:100%;height:auto}
 
 /* ---------- Shopping ---------- */
@@ -218,15 +240,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .s1 .list.empty .msg{font-weight:800;letter-spacing:-.04em;color:var(--block-ink)}
 .land .s1 .head{font-size:200px;margin-left:-8px;margin-top:-10px}
 .land .s1 .word{font-size:90px}
-.land .s1 .list{grid-template-rows:repeat(5,minmax(0,1fr));grid-template-columns:1fr 1fr;column-gap:56px;padding:6px 48px}
+/* The clock covers the bottom right corner of the list block: fmt.js shoppingFit keeps items out of it. */
+.land .s1 .list{grid-template-rows:repeat(6,minmax(0,1fr));grid-template-columns:1fr 1fr;column-gap:56px;padding:6px 48px}
 .land .s1 li{font-size:48px}
-.land .s1 li:nth-child(5),.land .s1 li:last-child{border-bottom:0}
+.land .s1 li:nth-child(6),.land .s1 li:last-child{border-bottom:0}
 .land .s1 .list.empty .msg{font-size:110px}
 .port .s1 .head{font-size:200px;margin-left:-6px;margin-top:-10px}
 .port .s1 .word{font-size:84px}
-.port .s1 .list{grid-template-rows:repeat(9,minmax(0,1fr));grid-template-columns:minmax(0,1fr);padding:6px 48px}
+.port .s1 .list{grid-template-rows:repeat(10,minmax(0,1fr));grid-template-columns:minmax(0,1fr);padding:6px 48px}
 .port .s1 li{font-size:46px}
 .port .s1 li:last-child{border-bottom:0}
+.port .s1 .more{right:auto;left:158px;bottom:100px;color:var(--block-ink-2)} /* in the list block, left of the clock */
 .port .s1 .list.empty .msg{font-size:100px}
 
 /* ---------- Unlock ---------- */
@@ -241,7 +265,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 #unlock .credit a{color:inherit}
 
 /* ---------- Building blocks for your own pages (docs/PAGES.md) ---------- */
-#frame .page{display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad)}
+#frame .page{display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad) var(--pad) var(--clk-top)}
 .page .page-hero{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:40px 44px}
 .page .page-hero .ds-title{font-size:64px}
 .page .ds-head{font-size:150px}
@@ -249,6 +273,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .page .page-list{flex:none;display:flex;flex-direction:column;gap:var(--gap)}
 .page .page-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:30px 44px;font-size:44px}
 .page .page-row span{font-weight:700;white-space:nowrap}
+.land .page .page-hero{padding:26px 44px}
+.land .page .page-row{padding:18px 44px}
 
 /* ---------- Countdown page (public/js/pages/countdown.js) ---------- */
 .cd .cd-one{flex:1;min-height:0;display:flex;flex-direction:column;padding:36px 48px 26px}
@@ -262,16 +288,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .cd .cd-nn{display:flex;align-items:baseline;gap:26px;white-space:nowrap}
 #frame .cd .cd-n .ds-head{color:inherit;font-size:340px;margin-left:-10px}
 .cd .cd-u{font-size:76px;font-weight:800;letter-spacing:-.03em}
-.cd .cd-row{flex:none;display:flex;gap:var(--gap)}
-.port .cd .cd-row{flex-direction:column}
-.cd .cd-sm{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 34px}
+/* The next two, beside the clock. */
+.cd .cd-row{position:absolute;left:var(--pad);bottom:var(--pad);width:var(--clk-free);height:var(--clk-h);display:flex;flex-direction:column;gap:12px}
+.cd .cd-sm{flex:1 1 0;min-height:0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px}
+#frame .cd .cd-sm{border-radius:28px}
+.port .cd .cd-sm{padding:0 20px;gap:10px}
 .cd .cd-sm .cd-t{flex:1;min-width:0}
-.cd .cd-sm .cd-title{font-size:38px}
-.cd .cd-sm .cd-when{font-size:26px;margin-top:4px;color:var(--block-ink-2)}
-#frame .cd .cd-sm .cd-when .ki{width:22px;height:22px}
-.cd .cd-sm .cd-num{flex:none;font-size:104px;line-height:.9;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
-.cd .cd-sm .cd-num.tri{font-size:80px}
-.cd .cd-sm .cd-num.word{font-size:52px;letter-spacing:-.03em}
+.cd .cd-sm .cd-title{font-size:32px}
+.cd .cd-sm .cd-when{font-size:22px;gap:9px;margin-top:0;color:var(--block-ink-2);white-space:nowrap}
+#frame .cd .cd-sm .cd-when .ki{width:18px;height:18px}
+.port .cd .cd-sm .cd-when{display:none;font-size:19px}
+.port .cd .dated .cd-sm .cd-when{display:flex}
+.cd .cd-sm .cd-num{flex:none;font-size:62px;line-height:.9;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
+.port .cd .cd-sm .cd-num{font-size:48px}
+#frame .cd .cd-sm .cd-num.tri{font-size:46px}
+#frame .cd .cd-sm .cd-num.word{font-size:36px;letter-spacing:-.03em}
+#frame.port .cd .cd-sm .cd-num.tri{font-size:38px}
+#frame.port .cd .cd-sm .cd-num.word{font-size:28px}
+#frame .cd .solo .cd-sm{border-radius:var(--r-block)}
+.cd .solo .cd-sm .cd-num{font-size:104px}
+.port .cd .solo .cd-sm .cd-num{font-size:80px}
+.port .cd .solo .cd-sm .cd-when{display:flex}
 
 /* ---------- Tomorrow page (public/js/pages/tomorrow.js) ---------- */
 #frame .tw{gap:0}
@@ -288,19 +325,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#E9E7DF);colo
 .land .tw .tw-line{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:30px;margin-top:22px}
 .land .tw .tw-high{grid-row:1 / 3;font-size:160px}
 .land .tw .tw-line small{align-self:end;line-height:1.1}
-.land .tw .tw-uv{justify-content:space-between;padding:24px 36px 18px}
-.land .tw .tw-num{font-size:140px;margin-top:14px}
-.land .tw .tw-band{margin-top:8px}
-.land .tw .bars{width:570px}
+.land .tw .tw-uv{position:absolute;left:var(--pad);bottom:var(--pad);width:var(--clk-free);height:310px;padding:16px 34px;flex-direction:column;justify-content:space-between}
+.tw .tw-rd{display:flex;align-items:baseline;gap:18px;white-space:nowrap}
+.tw .tw-num{font-size:84px}
+.land .tw .tw-band{font-size:36px}
+.land .tw .bars{width:416px}
 /* Portrait: the high with its label beside it, the feel line below. */
-.port .tw .tw-line{grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:24px;row-gap:20px;margin-top:22px}
-.port .tw .tw-high{font-size:220px}
+.port .tw .tw-line{grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:24px;row-gap:10px;margin-top:18px}
+.port .tw .tw-high{font-size:150px}
 .port .tw .tw-feel{grid-column:1 / 3}
-.port .tw .tw-uv{flex-direction:column;padding:30px 36px 28px}
-.port .tw .tw-rd{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px}
-.port .tw .tw-rd .ds-label{flex:0 0 100%;margin-bottom:6px}
-.port .tw .tw-num{font-size:136px}
-.port .tw .bars{width:100%;margin-top:24px}
+.port .tw .tw-uv{flex-direction:column;padding:12px 36px 14px}
+.port .tw .bars{width:100%;margin-top:8px}
 
 /* Light / dark menu (press and hold) */
 #menu{position:fixed;left:0;top:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);touch-action:manipulation}

@@ -19,7 +19,7 @@ export function onDay(e, key) {
   return e.start < n && endOf(e) > s;
 }
 
-/** Bills (all-day events with an amount) have their own line. They are not events. */
+/** Bills (all-day events with an amount) have their own list. They are not events. */
 const notBills = (events) => events.filter((e) => !e.bill);
 
 function byStart(a, b) {
@@ -131,7 +131,7 @@ export function weekView(allEvents, nowMs) {
 }
 
 /**
- * The Bills line on the Week page: bills from today to 7 days ahead (inclusive), soonest first.
+ * The Bills list on the Week page: bills from today to 7 days ahead (inclusive), soonest first.
  * Each: { key, day:'Fri'|'Today', name, amount }. A bill that started earlier but is still on counts as today.
  */
 export function billsView(events, nowMs) {
